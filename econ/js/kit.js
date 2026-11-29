@@ -151,7 +151,49 @@ function banks(base,rr,rounds){const rows=[];let dep=base,tot=0,loans=0;for(let 
 /* present value of $1 a year forever growing at g, discounted at r */
 const perp=(cf,r,gr)=>cf/(r-gr);
 
-ML.EC={F,NUSA,forces,machine,cbStep,cbInit,cbRun,taylor,delev,MIX,loan,bond,banks,perp};
+/* ------------------------------------------------------------------ 6. a commercial bank, year by year (Bank Nusa, $ millions)
+   assets: reserves at the central bank, government bonds, loans, other · liabilities: deposits, borrowings, equity
+   risk weights: loans & other 100%, bonds & reserves 0% · reserve requirement on deposits · tax 22% · payout 40% */
+function bankInit(o){o=Object.assign({},o||{});return {y:0,R:90,S:160,L:700,O:50,D:850,B:60,K:90,lossRate:.012,np:0,nii:0,prov:0,fee:0,opex:0,failed:null,lolr:0,log:[],...o}}
+const BK0={rL:.09,rD:.035,rS:.065,rB:.06,g:.07,rr:.07,opex:.022,fee:.009,tax:.22,payout:.4,policy:.06,df:.0525,lf:.0675};
+function bankStep(b,p,shock){
+  p=Object.assign({},BK0,p||{});b=Object.assign({},b,{log:[]});
+  const A0=b.R+b.S+b.L+b.O;
+  if(b.failed)return b;
+  /* shocks happen at the start of the year */
+  let loss=b.lossRate*.6+.006+Math.max(0,p.g-.12)*.15; // fast lending growth brings worse loans
+  if(shock==='recession'){loss+=.045;b.log.push('Recession: borrowers default, loan losses jump.')}
+  if(shock==='run'){const out=b.D*.35;b.D-=out;b.R-=out;b.log.push(`Bank run: depositors pull ${F.d(out)}M in days.`)}
+  if(shock==='rates'){const hit=b.S*.12;b.S-=hit;b.K-=hit;b.log.push(`Rates jump: bond holdings lose ${F.d(hit,1)}M of value.`)}
+  /* liquidity: if reserves went negative, sell bonds; if still short, borrow from the central bank (if allowed) */
+  if(b.R<0){const sell=Math.min(b.S,-b.R/.9);b.S-=sell;b.R+=sell*.9;b.K-=sell*.1;if(sell>0)b.log.push(`Fire-sold ${F.d(sell,1)}M of bonds at a 10% discount to raise cash.`)}
+  if(b.R<0){if(p.lolr){const need=-b.R;b.B+=need;b.R+=need;b.lolr=(b.lolr||0)+need;b.log.push(`Central bank lends ${F.d(need,1)}M against collateral (lender of last resort).`)}else{b.failed='illiquid';b.y+=1;b.log.push('Out of cash and nobody will lend: the bank fails (illiquid).');return b}}
+  /* income statement */
+  const nii=b.L*p.rL+b.S*p.rS+b.R*p.df*.8-b.D*p.rD-b.B*(b.lolr?p.lf:p.rB);
+  const fee=A0*p.fee,opex=A0*p.opex,prov=b.L*loss;
+  const pre=nii+fee-opex-prov,tax=Math.max(0,pre)*p.tax,np=pre-tax;
+  const div=np>0?np*p.payout:0;
+  b.K+=np-div;
+  /* balance sheet growth: loans grow at g (net of write-offs); deposits grow with the rate offered; reserves absorb the difference */
+  const newL=b.L*(1+p.g)-prov,gD=.06+3*(p.rD-(p.policy-.025));
+  const dL=newL-b.L;b.L=newL;
+  const dD=b.D*U.clamp(gD,-.1,.3);b.D+=dD;
+  b.O*=1.05;
+  b.R+=dD-dL-(np-div>0?0:0)+(np-div)-(b.O-b.O/1.05);
+  /* keep required reserves: buy or sell bonds to land at the requirement + a 2% buffer */
+  const target=b.D*(p.rr+.02);
+  if(b.R>target){const x=b.R-target;b.S+=x;b.R-=x}
+  else{const x=Math.min(b.S*.9,target-b.R);b.S-=x;b.R+=x}
+  if(b.R<b.D*p.rr){const need=b.D*p.rr-b.R;b.B+=need;b.R+=need;b.log.push(`Short of required reserves: borrowed ${F.d(need,1)}M overnight.`)}
+  /* repay central bank borrowing when cash allows */
+  if(b.lolr&&b.R>b.D*(p.rr+.03)){const pay=Math.min(b.lolr,b.R-b.D*(p.rr+.03));b.lolr-=pay;b.B-=pay;b.R-=pay}
+  b.y+=1;b.np=np;b.nii=nii;b.prov=prov;b.fee=fee;b.opex=opex;b.lossRate=loss;b.tax=tax;b.div=div;
+  if(bankRatios(b).cet1<.045){b.failed='insolvent';b.log.push('Capital below the 4.5% minimum: regulators close the bank (insolvent).')}
+  return b;
+}
+function bankRatios(b){const A=b.R+b.S+b.L+b.O,rwa=b.L+b.O;return {A,rwa,cet1:b.K/rwa,lev:b.K/A,ldr:b.L/b.D,liq:(b.R+b.S)/(b.D*.15+b.B),nim:b.nii/A,roe:b.np/Math.max(1e-9,b.K),roa:b.np/A}}
+
+ML.EC={F,NUSA,forces,machine,cbStep,cbInit,cbRun,taylor,delev,MIX,loan,bond,banks,perp,bankInit,bankStep,bankRatios,BK0};
 
 /* ------------------------------------------------------------------ SVG helpers */
 const f1=v=>(+v).toFixed(1),esc=g.esc;

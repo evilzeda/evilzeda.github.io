@@ -1,5 +1,6 @@
 /* Money Machine Lab: three hands-on simulations built on the same models as the lessons (js/kit.js).
    #/lab/cb     Be the central bank: steer a quarterly economy with the policy rate
+   #/lab/bank   Run a bank: set rates and growth for Bank Nusa, survive recessions and runs
    #/lab/delev  Deleveraging mixer: blend austerity, defaults, redistribution and money printing
    #/lab/cycle  Long-cycle builder: change how much people borrow and see when rates hit zero */
 (function(){'use strict';
@@ -8,7 +9,7 @@ const $=(s,r=document)=>r.querySelector(s);
 let timer=null;
 ML.labStop=()=>{if(timer){clearInterval(timer);timer=null}};
 
-const TABS=[['cb','bank','Be the central bank'],['delev','scale','Deleveraging mixer'],['cycle','repeat','Long-cycle builder']];
+const TABS=[['cb','bank','Be the central bank'],['bank','lock','Run a bank'],['delev','scale','Deleveraging mixer'],['cycle','repeat','Long-cycle builder']];
 const svg=inner=>`<svg viewBox="0 0 ${g.VW} ${g.VH}" preserveAspectRatio="xMidYMid meet"><defs><pattern id="dotl" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" style="fill:var(--grid)"/></pattern></defs><rect x="0" y="0" width="${g.VW}" height="${g.VH}" fill="url(#dotl)"/><g class="sx">${inner}</g></svg>`;
 const slider=(id,label,min,max,step,val,help,fmt)=>`<div class="sl"><label for="${id}">${esc(label)}<b id="${id}V">${fmt?fmt(val):val}</b></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}">${help?`<small>${help}</small>`:''}</div>`;
 
@@ -19,7 +20,7 @@ ML.lab=function(el,tab){
     <p class="sub">The same small models the lessons use, but now you pull the levers. Nothing here is a forecast of a real economy: it is a toy machine that behaves the way the lessons describe, so you can feel the trade-offs.</p>
     <div class="lab-tabs">${TABS.map(([id,ic,l])=>`<a href="#/lab/${id}" class="${id===tab?'on':''}">${icon(ic,14)}${l}</a>`).join('')}</div></section>
     <div class="lab-grid"><section class="card lab-stage" id="labStage"></section><section class="card lab-ctl" id="labCtl"></section></div>`;
-  ({cb:cbLab,delev:delevLab,cycle:cycleLab})[tab]($('#labStage'),$('#labCtl'));
+  ({cb:cbLab,bank:bankLab,delev:delevLab,cycle:cycleLab})[tab]($('#labStage'),$('#labCtl'));
 };
 
 /* ================================================================== 1. be the central bank */
@@ -82,6 +83,48 @@ function cbLab(st,ctl){
   $('#autoB').onclick=()=>{auto=!auto;sync()};
   $('#resetB').onclick=()=>{stop();reset()};
   ctl.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{shockNow(b.dataset.sh);sync()});
+  reset();
+}
+
+
+/* ================================================================== 1b. run a bank */
+function bankLab(st,ctl){
+  const p={rL:9,rD:3.5,g:7,lolr:true};let b,hist,events;
+  const P=()=>({rL:p.rL/100,rD:p.rD/100,g:p.g/100,lolr:p.lolr});
+  function reset(){b=E.bankInit();hist=[{y:0,...E.bankRatios(b),np:0}];events=[];draw()}
+  function step(shock){if(b.failed||b.y>=12)return;b=E.bankStep(b,P(),shock);const r=E.bankRatios(b);hist.push({y:b.y,...r,np:b.np});b.log.forEach(t=>events.push([b.y,t]));if(!b.failed)events.push([b.y,`Profit ${F.d(b.np,1)}M · capital ${F.p(r.cet1,1)}`]);draw()}
+  function draw(){
+    const r=E.bankRatios(b);
+    const P1=g.plot({x:480,y:40,w:320,h:160,xr:[0,12],yr:[0,.2],nx:6,ny:4,title:'Capital ratio (CET1 ÷ RWA)'});
+    const P2=g.plot({x:480,y:270,w:320,h:150,xr:[0,12],yr:[-.3,.3],nx:6,ny:4,title:'Return on equity'});
+    let o=P1.svg+P2.svg+P1.line([[0,.045],[12,.045]],'red',{cls:'dash'})+P1.line([[0,.07],[12,.07]],'orange',{cls:'dash thin'})+P1.line(hist.map(h=>[h.y,h.cet1]),'green',{w:2.8})+P1.pts(hist.map(h=>({x:h.y,y:U.clamp(h.cet1,0,.2),c:'green'})),3);
+    o+=P2.line([[0,0],[12,0]],'gray',{cls:'dash thin'})+P2.clip(P2.line(hist.slice(1).map(h=>[h.y,h.roe]),'blue',{w:2.8}));
+    [0,.05,.1,.15,.2].forEach(v=>o+=g.T(P1.x-6,P1.sy(v)+3,F.p(v,0),{a:'end',cls:'m',size:9.5}));[-.3,-.15,0,.15,.3].forEach(v=>o+=g.T(P2.x-6,P2.sy(v)+3,F.p(v,0),{a:'end',cls:'m',size:9.5}));
+    [0,4,8,12].forEach(y=>o+=g.T(P2.sx(y),P2.y+P2.h+14,'yr '+y,{a:'middle',cls:'m',size:9.5}));
+    o+=g.T(P1.x+4,P1.sy(.045)-5,'4.5% minimum',{cls:'m',c:'red',size:9.5});
+    const tot=Math.max(r.A,b.D+b.B+Math.max(0,b.K)),sc=v=>Math.max(0,v)/tot*330;
+    o+=g.T(210,40,`Bank Nusa · year ${b.y}`,{a:'middle',cls:'b'});
+    let y=70;[['Reserves',b.R,'blue'],['Bonds',b.S,'purple'],['Loans',b.L,'green'],['Other',b.O,'gray']].forEach(([l,v,c])=>{const h=sc(v);o+=g.R(60,y,120,h,{fill:`color-mix(in srgb,var(--${c}) 35%,var(--mixbase))`,stroke:'var(--edge)',sw:1.2});if(h>14)o+=g.T(120,y+h/2+4,`${l} ${F.n(v)}`,{a:'middle',cls:'b',size:10});y+=h});
+    y=70;[['Deposits',b.D,'orange'],['Borrowed',b.B,'pink'],['Equity',b.K,'red']].forEach(([l,v,c])=>{const h=sc(v);o+=g.R(240,y,120,h,{fill:`color-mix(in srgb,var(--${c}) 35%,var(--mixbase))`,stroke:'var(--edge)',sw:1.2});if(h>14)o+=g.T(300,y+h/2+4,`${l} ${F.n(v)}`,{a:'middle',cls:'b',size:10});y+=h});
+    o+=g.T(120,420,'assets',{a:'middle',cls:'m'})+g.T(300,420,'liabilities + equity',{a:'middle',cls:'m'});
+    if(b.failed)o+=g.pill(210,250,b.failed==='illiquid'?'FAILED: out of cash':'FAILED: out of capital','red');
+    st.innerHTML=svg(o);
+    $('#kpi').innerHTML=`<div><small>Capital ratio</small><b>${F.p(r.cet1,1)}</b></div><div><small>Net interest margin</small><b>${b.y?F.p(r.nim,2):'—'}</b></div><div><small>Profit (last yr)</small><b>${b.y?F.d(b.np,1)+'M':'—'}</b></div><div><small>Liquid assets ÷ stressed outflows</small><b>${r.liq.toFixed(2)}×</b></div>`;
+    $('#log').innerHTML=events.slice().reverse().map(([y,t])=>`<div>Yr ${y}: ${esc(t)}</div>`).join('')||'<div>Press “Next year” to start.</div>';
+    ctl.querySelectorAll('[data-act]').forEach(x=>x.disabled=!!b.failed||b.y>=12);
+  }
+  const defs=[['rL','Loan rate',5,15,.25,'What borrowers pay. Higher → more income, but riskier borrowers and fewer of them.'],['rD','Deposit rate',0,8,.25,'What you pay savers. Below what rivals pay (≈ policy rate − 2.5%) and deposits leak away.'],['g','Loan growth per year',0,30,1,'Above ~12% you start lending to weaker borrowers: losses rise later.']];
+  ctl.innerHTML=`<h3>${icon('lock',15)} Run Bank Nusa</h3><p>You manage a $1 billion bank for up to 12 years. The policy rate is 6%. Earn a good return for shareholders without breaking the 4.5% capital minimum or running out of cash.</p>
+    ${defs.map(([k,l,a,bb,s2,h])=>slider('k_'+k,l,a,bb,s2,p[k],h,v=>v+'%')).join('')}
+    <label style="display:flex;gap:8px;align-items:center;font-size:12px;font-weight:600"><input type="checkbox" id="k_lolr" checked> Central bank lends in a panic (lender of last resort)</label>
+    <div class="lab-btns"><button class="btn" data-act="1" id="nextB">${icon('arrow',13)}Next year</button><button class="btn" id="resetB">${icon('repeat',13)}Reset</button></div>
+    <div class="lab-btns"><button class="btn" data-act="1" data-sh="recession">Recession</button><button class="btn" data-act="1" data-sh="run">Bank run</button><button class="btn" data-act="1" data-sh="rates">Rates spike</button></div>
+    <div class="lab-kpis" id="kpi"></div><div class="lab-log" id="log"></div>
+    <p><b>Try:</b> set loan growth to 25% and press Next year a few times. Then reset, untick the lender of last resort and trigger a bank run.</p>`;
+  defs.forEach(([k])=>$('#k_'+k).oninput=e=>{p[k]=+e.target.value;$('#k_'+k+'V').textContent=p[k]+'%'});
+  $('#k_lolr').onchange=e=>{p.lolr=e.target.checked};
+  $('#nextB').onclick=()=>step(null);$('#resetB').onclick=reset;
+  ctl.querySelectorAll('[data-sh]').forEach(x=>x.onclick=()=>step(x.dataset.sh));
   reset();
 }
 
