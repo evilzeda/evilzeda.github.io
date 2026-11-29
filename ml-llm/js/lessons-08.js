@@ -225,4 +225,61 @@ steps:[
  {k:'insight',t:'Scaling at answer time',short:'Test-time',m:{C:'at inference'},
   b:'A newer axis: let the model spend more compute <b>while answering</b>, generating a long internal chain of reasoning, trying approaches and checking them. Models trained with reinforcement learning to do this improve steadily on maths and coding as they are allowed to think longer.\n\nScale now means bigger models, more data, and more thinking.'}
 ]});
+
+/* ======================================================= looped transformers / Mixture-of-Loops */
+ML.add({id:'looped-transformers',title:'Looped Transformers & Mixture-of-Loops',min:13,lvl:'Advanced',
+sub:'Reuse the same layers several times for extra depth without extra weights, and the 2026 MoLT idea for doing it without the usual slowdown.',
+keys:'looped transformer universal transformer weight sharing recurrent depth latent reasoning molt mixture of loops mola kv memory single traversal u-molt smelt research 2026',
+learn:['Stacking layers vs looping a shared block','Why loops help, and what they cost (latency, KV cache, FLOPs)','MoLT: pass KV memory between loops instead of the residual state','Single-traversal decoding, U-MoLT, and how to read the results'],
+cheat:['Looped Transformer: run a shared block k times → depth k·L with only L layers of weights.','Cost: each loop waits for the previous one; FLOPs and KV cache grow with loops.','MoLT (2026 preprint): loops exchange attention KV memory; MoLT-KV restricts cross-loop reads to earlier positions so a new token traverses the stack once.','Judge loop papers on compute-matched baselines, not only parameter-matched ones.'],
+met:[['loops','Loops','repeat'],['weights','Unique weights','cpu'],['depth','Effective depth','layers']],
+hero:3,
+draw(si,g){
+  const s=[];
+  const stack=(x,n,c,lab,o={})=>{for(let i=0;i<n;i++)s.push(g.box(x,400-i*40,130,30,o.names?o.names[i]:`layer ${i+1}`,o.cf?o.cf(i):c,{fs:10.5,flat:o.flat}));s.push(g.T(x,440,lab,{a:'middle',cls:'b'}))};
+  if(si===0){stack(170,8,'blue','standard: 8 distinct layers');s.push(g.T(170,60,'8 layers of weights',{a:'middle',cls:'m'}));
+    stack(560,4,'purple','looped: 4 shared layers × 2',{names:['block A','block B','block C','block D']});s.push(`<path d="M635,280 C700,280 700,410 635,410" style="fill:none;stroke:var(--orange);stroke-width:2.6"/>`,g.A(636,282,628,282,{c:'orange'}),g.pill(710,345,'loop ×2','orange'));
+    s.push(g.T(560,200,'4 layers of weights,',{a:'middle',cls:'m'}),g.T(560,216,'8 layers of compute',{a:'middle',cls:'m'}))}
+  else if(si===1){s.push(g.T(60,50,'Why loop?',{cls:'h'}),g.panel(60,90,'Depth without parameters',['the same block refines the hidden state','again and again, like thinking longer','"in latent space" instead of in words'],'purple'),g.panel(450,90,'History',['Universal Transformers (2018)','weight-shared, recurrent depth','2025–26: looped LLMs at scale,','reasoning, loop-count selection'],'blue'));
+    s.push(g.panel(60,250,'Connection to earlier lessons',['test-time compute (8.5): spend more compute per answer','but here the extra work happens inside the network, not as extra tokens'],'yellow',{w:620}))}
+  else if(si===2){s.push(g.T(60,50,'The catch',{cls:'h'}));for(let l=0;l<3;l++)for(let p=0;p<6;p++){const x=160+p*70,y=350-l*90;s.push(g.box(x,y,56,40,`t${p+1}`,['blue','purple','orange'][l],{fs:10,flat:1}));if(l<2)s.push(g.A(x,y-22,x,y-66,{c:'red'}))}
+    ['loop 1','loop 2','loop 3'].forEach((t,l)=>s.push(g.T(60,354-l*90,t,{cls:'b'})));
+    s.push(g.panel(560,90,'Costs grow with loops',['loop 2 must WAIT for loop 1','(red arrows) → latency','each loop keeps its own KV','cache → memory','and FLOPs: 2 loops ≈ 2×','compute per token'],'red'))}
+  else if(si===3){s.push(g.T(60,50,'MoLT: pass KV memory between loops',{cls:'h'}));
+    const P=[0,1,2,3,4,5],L=[0,1];const X=(p)=>160+p*66,Y=(l)=>330-l*120;
+    L.forEach(l=>P.forEach(p=>{const q=l===1&&p===4;const seeOld=l===1&&p<4,seeCur=l===1&&p<=4;s.push(g.R(X(p)-26,Y(l)-20,52,40,{fill:q?'var(--orange)':l===0&&p<4?'color-mix(in srgb,var(--blue) 55%,var(--mixbase))':seeCur?'color-mix(in srgb,var(--purple) 45%,var(--mixbase))':'var(--gray-bg)',stroke:'var(--edge)',sw:q?2.4:1.2,rx:6}),g.T(X(p),Y(l)+4,q?'query':`t${p+1}`,{a:'middle',cls:'b',size:10}))}));
+    s.push(g.T(60,334,'loop 1',{cls:'b'}),g.T(60,214,'loop 2',{cls:'b'}));for(let p=0;p<4;p++)s.push(g.A(X(4),Y(1)+20,X(p),Y(0)-20,{c:'blue',op:.6,hs:6}));
+    s.push(g.panel(580,90,'MoLT-KV (schematic)',['query: token 5, loop 2','reads loop-1 KV only at','EARLIER positions (blue)','+ its own loop’s KV (purple)','','never needs loop 1 of the','SAME token → no wait'],'orange'))}
+  else if(si===4){s.push(g.T(60,50,'Single-traversal decoding',{cls:'h'}),g.panel(520,90,'Why it is fast',['earlier tokens’ KV from every','loop is already cached','a new token goes through the','stack ONCE, reading that cache','','paper: 4,096-token prompt + 64','decode steps ≈ same latency as','the non-looped baseline (small','model, batch 1)'],'green'))}
+  else if(si===5){s.push(g.T(60,50,'U-MoLT: build memory, then read it',{cls:'h'}));s.push(g.R(80,110,300,250,{fill:'var(--purple-bg)',stroke:'var(--edge)',sw:1.5,rx:12}),g.T(100,135,'looped encoder',{cls:'b'}),g.box(230,200,200,44,'shared blocks','purple'),`<path d="M330,200 C390,200 390,290 330,290" style="fill:none;stroke:var(--orange);stroke-width:2.4"/>`,g.box(230,290,200,44,'→ KV memory','purple',{flat:1}));
+    s.push(g.A(380,250,480,250,{c:'purple',l:'memory',lt:'purple'}),g.R(480,110,280,250,{fill:'var(--green-bg)',stroke:'var(--edge)',sw:1.5,rx:12}),g.T(500,135,'causal, cross-only decoder',{cls:'b'}),g.box(620,220,200,44,'reads memory','green'),g.A(620,198,620,160),g.T(620,152,'next token',{a:'middle',cls:'b'}));
+    s.push(g.T(80,400,'the decoder sits outside the loop, so work for positions that need no prediction can be skipped',{cls:'m'}))}
+  else{s.push(g.T(60,50,'Reported results, and how to read them',{cls:'h'}));
+    s.push(g.panel(60,90,'Reported (preprint, Nov 2026)',['3B MoE, 400B tokens vs OLMo3:','  perplexity 13.99 → 13.24','  10-task accuracy 60.1% → 62.2%','700M dense: same loss with ~1.7×','  fewer training tokens'],'green'),
+      g.panel(450,90,'Caveats (the paper says so too)',['2 loops ≈ 2× training FLOPs:','  token-efficient ≠ compute-efficient','tested up to 3B MoE only','compute-matched comparisons','  still needed','code only partly released'],'red'));
+    s.push(g.panel(60,300,'A good habit for any architecture paper',['ask: matched on parameters, on FLOPs, or on KV cache? (e.g. SMELT, 2026, matches all three)','not peer-reviewed yet · small-scale latency tests · watch for replications'],'yellow',{w:720}))}
+  return s.join('');
+},
+anim(si,t,g){
+  if(si===0){const k=(t%3)/3,y=k<.5?410-k*2*120:290+(k-.5)*2*120;return g.C(625,y,6,'orange')}
+  if(si===4){const n=6,cur=1+Math.floor((t/1.4)%(n-1));let s='';for(let l=0;l<2;l++)for(let p=0;p<n;p++){const x=150+p*62,y=330-l*110;const done=p<cur,now=p===cur;s+=g.R(x-24,y-18,48,36,{fill:now?'var(--orange)':done?'color-mix(in srgb,var(--blue) 50%,var(--mixbase))':'var(--gray-bg)',stroke:'var(--edge)',sw:now?2.2:1,rx:5})+g.T(x,y+4,done?'cached':now?'new':'',{a:'middle',cls:'b',size:9})}
+    const x=150+cur*62;s+=g.A(x,312,x,240,{c:'orange'})+g.T(60,334,'loop 1',{cls:'b'})+g.T(60,224,'loop 2',{cls:'b'})+g.T(60,420,`token ${cur+1}: one pass up the stack, reading cached KV of tokens 1–${cur}`,{cls:'m'});return s}
+  return '';
+},
+steps:[
+ {k:'setup',t:'Stack vs loop',short:'Loop',m:{loops:'1 vs 2',weights:'8 vs 4 layers',depth:'8 vs 8'},
+  b:'A normal transformer stacks N <b>different</b> blocks (lesson 8.1). A <b>looped transformer</b> runs a smaller set of <b>shared</b> blocks several times: 4 blocks looped twice give 8 layers of computation with only 4 layers of weights.\n\nIt is the recurrence idea from RNNs, applied across depth instead of across time.'},
+ {k:'insight',t:'Why loops help',short:'Why',m:{depth:'grows with loops'},
+  b:'Each pass lets the model refine its hidden representation further, a kind of <b>thinking in latent space</b> rather than writing out reasoning tokens. Research since the 2018 Universal Transformer suggests looped models can match much deeper networks on reasoning-style tasks.\n\nIt also fits small devices: more effective depth without storing more weights.'},
+ {k:'problem',t:'The cost: waiting and memory',short:'Cost',m:{loops:'3'},
+  b:'Loops are not free. Loop 2 cannot start until loop 1 has finished for that token, so latency grows. Each loop usually keeps its own KV cache, so memory grows. And per-token FLOPs grow roughly with the number of loops.\n\nA lot of 2026 research (parallel loops, shared caches, compute-matched studies like SMELT) attacks exactly this.'},
+ {k:'solution',t:'MoLT: share KV memory, not the residual',short:'MoLT',m:{loops:'2',weights:'shared'},
+  b:'The <b>Mixture-of-Loops Transformer</b> (MoLT) changes what flows between loops: instead of only the residual state, a loop can read <b>attention key-value memory</b> written by other loops and depths (Mixture-of-Loops Attention).\n\nIn the <b>MoLT-KV</b> variant each loop restarts from the token embeddings and reads previous-loop memory only at <b>earlier positions</b>. Nothing depends on the previous loop of the same token, so the sequential wait disappears. The variant that keeps the residual path (MoLT-R) is more expressive but keeps the wait.'},
+ {k:'solution',t:'Single-traversal decoding',short:'Decoding',n:['Earlier tokens: KV for every loop is cached','The new token runs up the stack once','It reads cached memory instead of waiting on loops','Training still supervises every loop (loop forcing)'],
+  b:'Because cross-loop reads only touch earlier positions, a new token can reuse the cached memory of the prefix and pass through the stack <b>once</b>, much like a normal transformer with a KV cache (lesson 8.4). The paper calls this Mixture-of-Loops decoding, plus a hybrid that prefills the prompt in parallel.\n\nDuring training, every loop gets its own next-token loss (“loop forcing”) and loops are computed in parallel across positions.'},
+ {k:'technique',t:'U-MoLT',short:'U-MoLT',
+  b:'A further variant splits the roles: a <b>looped encoder</b> builds the memory, and a separate causal <b>cross-only decoder</b> reads it to make predictions. Since the decoder is outside the feedback loop, work for positions that do not need a prediction can be skipped without changing results.\n\nThis is the version the authors released code for first.'},
+ {k:'tradeoff',t:'Results and how to read them',short:'Results',m:{loops:'2',weights:'—',depth:'—'},
+  b:'The preprint reports lower perplexity and higher accuracy than an OLMo3 baseline at 3B (MoE) scale, and reaching the baseline’s loss with about 1.7× fewer training tokens at 700M. On a small model it reports decoding latency on par with the non-looped baseline.\n\nRead it carefully: two loops cost about twice the training FLOPs, so “token-efficient” is not “compute-efficient”. Scale stops at 3B, it is not yet peer-reviewed, and compute-matched comparisons are still needed. That is a good checklist for any new architecture paper.'}
+]});
 })();

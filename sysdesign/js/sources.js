@@ -147,7 +147,35 @@ SD.src={
   'design-chat':[
     ['The WebSocket API','https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API','MDN Web Docs'],
     W('Instant messaging','Instant_messaging'),
-    PRIMER]
+    PRIMER],
+  'docker-internals':[
+    ['Docker overview: architecture, daemon, client, registries','https://docs.docker.com/get-started/docker-overview/','Docker Docs'],
+    ['Storage drivers: images, layers and copy-on-write','https://docs.docker.com/engine/storage/drivers/','Docker Docs'],
+    W('Linux namespaces','Linux_namespaces'),
+    W('cgroups','Cgroups')],
+  'uber-matching':[
+    ['H3: Uber’s hexagonal hierarchical spatial index','https://www.uber.com/blog/h3/','Uber Engineering'],
+    ['Uber’s real-time market platform (supply, demand, DISCO)','https://www.infoq.com/news/2015/03/uber-realtime-market-platform','InfoQ'],
+    ['How Uber scales their real-time market platform','https://highscalability.com/how-uber-scales-their-real-time-market-platform/','High Scalability'],
+    W('Assignment problem','Assignment_problem')],
+  'youtube-live':[
+    ['YouTube Live ingestion protocol comparison (RTMP vs HLS/DASH)','https://developers.google.com/youtube/v3/live/guides/ingestion-protocol-comparison','Google for Developers'],
+    ['Delivering live YouTube content via HLS','https://developers.google.com/youtube/data/live/guides/hls-ingestion','Google for Developers'],
+    ['Live stream latency settings','https://support.google.com/youtube/answer/10349430','YouTube Help'],
+    W('Adaptive bitrate streaming','Adaptive_bitrate_streaming')],
+  'netflix-streaming':[
+    ['Open Connect overview (PDF)','https://openconnect.netflix.com/Open-Connect-Overview.pdf','Netflix Open Connect'],
+    ['How Netflix works with ISPs around the globe','https://about.netflix.com/en/news/how-netflix-works-with-isps-around-the-globe-to-deliver-a-great-viewing-experience','Netflix'],
+    ['Netflix content distribution through Open Connect','https://blog.apnic.net/2018/06/20/netflix-content-distribution-through-open-connect/','APNIC Blog']],
+  'collab-docs':[
+    ['What’s different about the new Google Docs: conflict resolution','https://drive.googleblog.com/2010/09/whats-different-about-new-google-docs_22.html','Google Drive Blog'],
+    ['What’s different about the new Google Docs: making collaboration fast','https://drive.googleblog.com/2010/09/whats-different-about-new-google-docs.html','Google Drive Blog'],
+    ['Real differences between OT and CRDT for co-editors','https://arxiv.org/pdf/1810.02137.pdf','arXiv'],
+    W('Operational transformation','Operational_transformation')],
+  'payments':[
+    ['Idempotent requests','https://docs.stripe.com/api/idempotent_requests','Stripe API reference'],
+    ['Designing robust and predictable APIs with idempotency','https://stripe.com/blog/idempotency','Stripe Blog'],
+    W('Double-entry bookkeeping','Double-entry_bookkeeping')]
 };
 })();
 
@@ -173,6 +201,7 @@ const PAR={
   'batch-stream':[6],
   'authorization':[6],
   'encryption':[7],
+  'netflix-streaming':[5],
   'testing':[8]
 };
 for(const id in PAR){const L=SD.LESSONS[id];if(!L)continue;PAR[id].forEach(n=>{if(L.steps[n-1])L.steps[n-1].par=1})}

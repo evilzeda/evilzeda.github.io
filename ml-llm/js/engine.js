@@ -13,8 +13,9 @@ const MODULES = [
   {id:'neural',num:'05',title:'Neural Networks',c:'blue',lessons:['perceptron-mlp','backpropagation','training-tricks','cnn','rnn-lstm']},
   {id:'beyond',num:'06',title:'Beyond Labels',c:'orange',lessons:['reinforcement-learning','autoencoders-vae','gans-diffusion','kalman-filter']},
   {id:'llm-read',num:'07',title:'How LLMs Read',c:'pink',lessons:['tokenization','embeddings','attention','multi-head','positional-encoding']},
-  {id:'transformer',num:'08',title:'Inside the Transformer',c:'red',lessons:['transformer-block','gpt-decoder','sampling','context-window','scaling-laws']},
-  {id:'llm-use',num:'09',title:'Making LLMs Useful',c:'gray',lessons:['pretraining','alignment','lora-quantization','rag','agents']}
+  {id:'transformer',num:'08',title:'Inside the Transformer',c:'red',lessons:['transformer-block','gpt-decoder','sampling','context-window','scaling-laws','looped-transformers']},
+  {id:'llm-use',num:'09',title:'Making LLMs Useful',c:'gray',lessons:['pretraining','alignment','lora-quantization','rag','agents']},
+  {id:'media',num:'10',title:'Images & Video',c:'purple',lessons:['text-to-image','text-to-video','video-platforms']}
 ];
 const KINDS = {setup:['Setup','gray'],problem:['Problem','red'],solution:['Solution','green'],technique:['Technique','blue'],tradeoff:['Trade-off','yellow'],insight:['Insight','purple'],recap:['Recap','brown'],math:['Math','pink']};
 const LESSONS = {};

@@ -10,7 +10,8 @@ const MODULES = [
   {id:'valuation',num:'02',title:'Core Valuation & Modeling',c:'green',lessons:['enterprise-value','ev-bridge','free-cash-flow','wacc','dcf','terminal-value','trading-comps','precedents']},
   {id:'mna',num:'03',title:'Mergers & Acquisitions',c:'blue',lessons:['strategic','sponsor','synergies','cash-vs-stock','stock-deal','accretion-dilution','earnouts','fairness-opinion','football-field']},
   {id:'lbo',num:'04',title:'Leveraged Buyouts & Debt',c:'orange',lessons:['cap-structure','leverage-ratios','covenants','lbo','return-drivers','moic']},
-  {id:'markets',num:'05',title:'Capital Markets & Deal Process',c:'purple',lessons:['ipo','greenshoe','converts','auction','cim','qoe']}
+  {id:'markets',num:'05',title:'Capital Markets & Deal Process',c:'purple',lessons:['ipo','greenshoe','converts','auction','cim','qoe']},
+  {id:'toolkit',num:'06',title:'Valuation Toolkit',c:'pink',lessons:['npv','capital-budgeting','ddm','levered-dcf','residual-income','apv','sotp','asset-based','revenue-multiples','real-options','choosing-method']}
 ];
 const KINDS = {setup:['Setup','gray'],problem:['Problem','red'],solution:['Solution','green'],technique:['Technique','blue'],tradeoff:['Trade-off','yellow'],insight:['Insight','purple'],recap:['Recap','brown'],math:['Math','pink'],deal:['Deal','orange']};
 const LESSONS = {};

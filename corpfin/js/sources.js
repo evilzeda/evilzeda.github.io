@@ -49,5 +49,16 @@ ML.src={
   'auction':[ROSE,WSP('Sell-side process','sell-side-process/'),['The M&A Sale Process: Teasers, CIMs, Data Rooms & Fairness Opinions','https://ryanoconnellfinance.com/ma-sale-process/','Ryan O’Connell · explainer']],
   'cim':[['What’s in a Confidential Information Memorandum (CIM)?','https://mergersandinquisitions.com/confidential-information-memorandum/','Mergers & Inquisitions · guide'],['Confidential Information Memorandum (CIM)','https://www.wallstreetprep.com/knowledge/confidential-information-memorandum-cim-example-pdf-download','Wall Street Prep · guide'],ROSE],
   'qoe':[CFI('Quality of Earnings Report','valuation/quality-of-earnings-report/'),['All About Quality of Earnings Reports and How to Read Them','https://weaver.com/resources/all-about-quality-earnings-reports-and-how-read-them/','Weaver · practitioner guide'],W('Due diligence','Due_diligence')]
+  ,'npv':[W('Net present value','Net_present_value'),DAMV,['Corporate Finance lecture notes (capital budgeting)','https://pages.stern.nyu.edu/~adamodar/','Aswath Damodaran, NYU Stern · lectures']],
+  'capital-budgeting':[W('Internal rate of return','Internal_rate_of_return'),W('Payback period','Payback_period'),W('Profitability index','Profitability_index'),W('Capital budgeting','Capital_budgeting')],
+  'ddm':[W('Dividend discount model','Dividend_discount_model'),W('Sustainable growth rate','Sustainable_growth_rate'),DAMV],
+  'levered-dcf':[W('Free cash flow to equity','Free_cash_flow_to_equity'),DAMV,W('Cost of equity','Cost_of_equity')],
+  'residual-income':[W('Residual income valuation','Residual_income_valuation'),W('Economic value added','Economic_value_added'),W('Clean surplus accounting','Clean_surplus_accounting')],
+  'apv':[W('Adjusted present value','Adjusted_present_value'),W('Modigliani–Miller theorem','Modigliani%E2%80%93Miller_theorem'),W('Tax shield','Tax_shield'),W('Financial distress','Financial_distress')],
+  'sotp':[W('Sum-of-the-parts analysis','Sum-of-the-parts_analysis'),W('Conglomerate discount','Conglomerate_discount'),W('Corporate spin-off','Corporate_spin-off')],
+  'asset-based':[W('Book value','Book_value'),W('P/B ratio','P/B_ratio'),W('Net asset value','Net_asset_value'),W('Liquidation value','Liquidation_value')],
+  'revenue-multiples':[W('Valuation using multiples','Valuation_using_multiples'),W('PEG ratio','PEG_ratio'),W('Price–sales ratio','Price%E2%80%93sales_ratio')],
+  'real-options':[W('Real options valuation','Real_options_valuation'),W('Decision tree','Decision_tree'),W('Black–Scholes model','Black%E2%80%93Scholes_model')],
+  'choosing-method':[W('Business valuation','Business_valuation'),DAMV,DAM]
 };
 })();
