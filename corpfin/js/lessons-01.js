@@ -234,13 +234,14 @@ steps:[
 
 /* ======================================================= diluted shares */
 const px=o.price;
-function tsm(P){let itm=0,pr=0;const rows=o.opts.map(([n,k])=>{const in_=k<P;if(in_){itm+=n;pr+=n*k}return [n,k,in_]});const bb=pr/P;return {rows,itm,pr,bb,net:itm-bb,dil:o.basic+itm-bb+o.rsu}}
+const WTS=[2,17];/* 2M warrants issued to a lender, strike $17 */
+function tsm(P){let itm=0,pr=0;const rows=[...o.opts.map(([n,k],j)=>[n,k,'Options T'+(j+1)]),[WTS[0],WTS[1],'Warrants (lender)']].map(([n,k,l])=>{const in_=k<P;if(in_){itm+=n;pr+=n*k}return [n,k,in_,l]});const bb=pr/P;return {rows,itm,pr,bb,net:itm-bb,dil:o.basic+itm-bb+o.rsu}}
 const T0=tsm(px),TO=tsm(CF.deal().offerPx);
 ML.add({id:'diluted-shares',title:'Diluted Shares & the TSM',min:10,lvl:'Intermediate',
-sub:'Options, RSUs and converts can become shares. The treasury stock method counts them properly.',
-keys:'diluted shares treasury stock method options rsu in the money fully diluted share count',
-learn:['Basic vs fully diluted shares','In-the-money vs out-of-the-money options','The treasury stock method step by step','Why the offer price changes the share count'],
-cheat:['Diluted = basic + ITM options − shares repurchased with exercise proceeds + RSUs (+ ITM converts).','TSM: proceeds = Σ n × strike; buyback = proceeds ÷ share price.','Only in-the-money instruments count. Re-run at the offer price in M&A.'],
+sub:'Options, warrants, RSUs and converts can become shares. The treasury stock method counts them properly.',
+keys:'diluted shares treasury stock method options warrants rsu in the money fully diluted share count',
+learn:['Basic vs fully diluted shares','In-the-money vs out-of-the-money options and warrants','The treasury stock method step by step','Why the offer price changes the share count'],
+cheat:['Diluted = basic + ITM options & warrants − shares repurchased with exercise proceeds + RSUs (+ ITM converts).','Warrants are treated exactly like options in the TSM.','TSM: proceeds = Σ n × strike; buyback = proceeds ÷ share price.','Only in-the-money instruments count. Re-run at the offer price in M&A.'],
 met:[['b','Basic shares','user'],['n','Net new shares','hash'],['dl','Diluted shares','layers'],['eq','Equity value','dollar']],
 draw(si,g){
   const s=[];
@@ -250,9 +251,9 @@ draw(si,g){
     s.push(g.panel(370,80,'Claims that can become shares',['stock options: right to BUY','  shares at a fixed strike','RSUs: shares granted to staff','convertible bonds: debt that','  can swap into shares','warrants: options sold to','  investors'],'yellow',{w:300}));
     s.push(g.T(370,330,'If they turn into shares, each existing share owns',{cls:'m'}),g.T(370,346,'a smaller slice: that is dilution.',{cls:'m'}));
   }else if(si===1){
-    s.push(g.table(60,70,[{t:'Tranche',w:120,a:'l'},{t:'Options (M)',w:110},{t:'Strike',w:90},{t:`vs $${px}`,w:120}],T0.rows.map(([n,k,i],j)=>({c:[`Tranche ${j+1}`,F.n(n,1),F.d(k),i?'in the money':'out of money'],cc:[null,null,null,i?'green':'red'],tone:i?'green':null})),{rh:36}));
-    s.push(g.T(60,260,`Share price $${px}. An option with strike $${o.opts[2][1]} would not be exercised: nobody pays $${o.opts[2][1]} for a $${px} share.`,{cls:'m'}));
-    s.push(g.T(60,280,`In the money: ${T0.itm}M options.`,{cls:'b'}));
+    s.push(g.table(60,70,[{t:'Instrument',w:180,a:'l'},{t:'Number (M)',w:110},{t:'Strike',w:90},{t:`vs $${px}`,w:130}],T0.rows.map(([n,k,i,l])=>({c:[l,F.n(n,1),F.d(k),i?'in the money':'out of money'],cc:[null,null,null,i?'green':'red'],tone:i?'green':null,top:l.startsWith('Warrants')})),{rh:36}));
+    s.push(g.T(60,290,`Share price $${px}. Nobody pays $${o.opts[2][1]} (options) or $${WTS[1]} (warrants) for a $${px} share, so those are ignored.`,{cls:'m'}));
+    s.push(g.T(60,310,`In the money: ${T0.itm}M, all options. Warrants work exactly like options: same test, same TSM.`,{cls:'b'}));
   }else if(si===2){
     s.push(g.box(140,110,180,60,'Holders exercise','green',{sub:`${T0.itm}M new shares`}));
     s.push(g.box(430,110,190,60,'Company receives','blue',{sub:`${F.m(T0.pr)} cash`}));
@@ -264,8 +265,8 @@ draw(si,g){
     s.push(g.panel(600,90,'Equity value',[`basic   ${o.basic} × $${px} = ${F.m(o.basic*px)}`,`diluted ${F.n(T0.dil,1)} × $${px} = ${F.m(T0.dil*px)}`,'',`→ +${F.m((T0.dil-o.basic)*px)} hidden in options`],'blue',{w:250}));
   }else{
     const P=[px,CF.deal().offerPx];
-    s.push(g.table(60,70,[{t:'',w:220,a:'l'},{t:`at $${P[0].toFixed(2)}`,w:120},{t:`at offer $${P[1].toFixed(2)}`,w:150}],[{c:['ITM options (M)',F.n(T0.itm,1),F.n(TO.itm,1)]},{c:['Exercise proceeds',F.m(T0.pr),F.m(TO.pr)]},{c:['Shares repurchased (M)',F.n(T0.bb,2),F.n(TO.bb,2)]},{c:['Net new shares (M)',F.n(T0.net,2),F.n(TO.net,2)]},{c:['Fully diluted (M)',F.n(T0.dil,2),F.n(TO.dil,2)],b:1,hi:1}],{rh:32}));
-    s.push(g.T(60,300,`At the takeover price the $${o.opts[2][1]} tranche comes into the money, so the buyer pays for more shares.`,{cls:'b'}));
+    s.push(g.table(60,70,[{t:'',w:220,a:'l'},{t:`at $${P[0].toFixed(2)}`,w:120},{t:`at offer $${P[1].toFixed(2)}`,w:150}],[{c:['ITM options + warrants (M)',F.n(T0.itm,1),F.n(TO.itm,1)]},{c:['Exercise proceeds',F.m(T0.pr),F.m(TO.pr)]},{c:['Shares repurchased (M)',F.n(T0.bb,2),F.n(TO.bb,2)]},{c:['Net new shares (M)',F.n(T0.net,2),F.n(TO.net,2)]},{c:['Fully diluted (M)',F.n(T0.dil,2),F.n(TO.dil,2)],b:1,hi:1}],{rh:32}));
+    s.push(g.T(60,300,`At the takeover price the $${o.opts[2][1]} options and the $${WTS[1]} warrants come into the money, so the buyer pays for more shares.`,{cls:'b'}));
     s.push(g.T(60,320,'Many deals also accelerate unvested options at change of control.',{cls:'m'}));
   }
   return s.join('');
@@ -273,16 +274,18 @@ draw(si,g){
 anim(si,t,g){if(si===2){const p=(t%2.4)/2.4;return g.dot(232,110,333,110,p,'green')+g.dot(527,110,623,110,p,'orange')}return ''},
 steps:[
  {k:'setup',t:'Basic shares and the claims on them',short:'Basic',m:{b:`${o.basic}M`},
-  b:`${o.name} has <b>${o.basic}M</b> shares outstanding. Employees also hold stock options and RSUs. If those convert, the pie is cut into more slices.\n\nA buyer, or a valuation, must account for every share that <b>could</b> exist: the <b>fully diluted</b> share count.`},
- {k:'technique',t:'Which options count?',short:'ITM or not',
-  b:`Only <b>in-the-money</b> options (strike below the share price) would be exercised. At $${px}, ${T0.itm}M options are in the money and ${o.opts[2][0]}M are not.`},
+  b:`${o.name} has <b>${o.basic}M</b> shares outstanding. Employees hold stock options and RSUs, and a lender holds ${WTS[0]}M <b>warrants</b> (options the company sold alongside a loan). If those convert, the pie is cut into more slices.\n\nA buyer, or a valuation, must account for every share that <b>could</b> exist: the <b>fully diluted</b> share count.`},
+ {k:'technique',t:'Which options and warrants count?',short:'ITM or not',
+  b:`Only <b>in-the-money</b> instruments (strike below the share price) would be exercised. At $${px}, ${T0.itm}M options are in the money; the ${o.opts[2][0]}M options struck at $${o.opts[2][1]} and the ${WTS[0]}M warrants struck at $${WTS[1]} are not.
+
+Warrants differ from employee options only in who holds them (usually lenders or investors) and that new shares are always issued. The dilution math is identical.`},
  {k:'math',t:'The treasury stock method',short:'TSM',m:{n:`+${F.n(T0.net,1)}M`},
   b:`Assume ITM options are exercised. Holders pay the strike, so the company receives <b>${F.m(T0.pr)}</b>. The TSM assumes that cash is used to buy back shares at the market price: ${F.m(T0.pr)} ÷ $${px} = <b>${F.n(T0.bb,1)}M</b>.\n\nNet dilution is ${T0.itm} − ${F.n(T0.bb,1)} = <b>${F.n(T0.net,1)}M</b> shares, much less than the headline option count.`,
   n:['Holders exercise in-the-money options','Company receives the strike price in cash','Cash buys back shares at market','Net new shares = exercised − repurchased']},
  {k:'solution',t:'Fully diluted share count',short:'Diluted',m:{dl:`${F.n(T0.dil,1)}M`,eq:F.m(C.eqv)},
   b:`Add RSUs (they convert with no strike) and we get <b>${F.n(T0.dil,1)}M</b> diluted shares. Equity value = ${F.n(T0.dil,1)}M × $${px} = <b>${F.m(C.eqv)}</b>.\n\nThis is the equity value used in the EV bridge in module 02.`},
  {k:'insight',t:'Re-run at the offer price',short:'Offer price',m:{dl:`${F.n(TO.dil,2)}M`},
-  b:`In an acquisition, compute dilution at the <b>offer price</b>, not today’s price. At $${CF.deal().offerPx.toFixed(2)} every tranche is in the money and the count rises to <b>${F.n(TO.dil,2)}M</b>.\n\nSince price depends on share count and share count on price, models often solve this with a quick circular reference.`,
+  b:`In an acquisition, compute dilution at the <b>offer price</b>, not today’s price. At $${CF.deal().offerPx.toFixed(2)} every option tranche <b>and the warrants</b> are in the money, and the count rises to <b>${F.n(TO.dil,2)}M</b>.\n\nSince price depends on share count and share count on price, models often solve this with a quick circular reference.`,
   ch:['! Convertible bonds: add the conversion shares if ITM (if-converted method)']}
 ]});
 

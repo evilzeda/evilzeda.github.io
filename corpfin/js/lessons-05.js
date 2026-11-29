@@ -232,12 +232,13 @@ steps:[
 /* ======================================================= QoE */
 const adj=[['One-off legal settlement',8],['Gain on sale of a store',-10],['Revenue pulled forward',-6],['Closed-store losses (pro forma)',4],['Under-accrued bonuses',-3]];
 const adjE=C.ebitda[0]+adj.reduce((a,b)=>a+b[1],0);
+const poc={rev:C.rev[0],dAR:5,bank:989};poc.exp=poc.rev-poc.dAR;poc.gap=poc.bank-poc.exp;const conv=(adjE-C.capex[0])/adjE;
 ML.add({id:'qoe',title:'Quality of Earnings',min:9,lvl:'Intermediate',
 sub:'Is the EBITDA real and repeatable? The accountants’ report that buyers and lenders rely on.',
 keys:'quality of earnings qoe due diligence adjusted ebitda normalised working capital peg debt-like items',
-learn:['What a QoE report is for','Normalising EBITDA, item by item','Why each dollar matters to price','Working capital peg and debt-like items'],
-cheat:['Prepared by accounting/advisory firms for buyers (buy-side) or sellers (vendor QoE).','Adjusts reported EBITDA for one-offs, non-recurring gains, cut-off errors, pro forma items → normalised run-rate EBITDA.','Every $1 of EBITDA × the multiple = price. Also sets the NWC peg and finds debt-like items.','Not an audit: it tests sustainability, not compliance.'],
-met:[['rp','Reported EBITDA','chart'],['ad','Adjusted EBITDA','check'],['pv','Price impact','dollar']],
+learn:['What a QoE report is for','Normalising EBITDA, item by item','Why each dollar matters to price','Proof of cash: does EBITDA turn into cash?','Working capital peg and debt-like items'],
+cheat:['Prepared by accounting/advisory firms for buyers (buy-side) or sellers (vendor QoE).','Adjusts reported EBITDA for one-offs, non-recurring gains, cut-off errors, pro forma items → normalised run-rate EBITDA.','Every $1 of EBITDA × the multiple = price. Also sets the NWC peg and finds debt-like items.','Proof of cash: tie booked revenue to bank deposits; check cash conversion = (EBITDA − capex) ÷ EBITDA.','Not an audit: it tests sustainability, not compliance.'],
+met:[['rp','Reported EBITDA','chart'],['ad','Adjusted EBITDA','check'],['pv','Price impact','dollar'],['pc','Cash conversion','bank']],
 hero:1,
 draw(si,g){
   const s=[];
@@ -251,6 +252,10 @@ draw(si,g){
     s.push(g.box(150,190,180,70,'EBITDA change','red',{sub:F.m(adjE-C.ebitda[0])}),g.box(275,190,40,40,'×','gray',{flat:1}),g.box(410,190,170,70,'Multiple','blue',{sub:'10.0x'}),g.box(535,190,40,40,'=','gray',{flat:1}),g.box(690,190,200,70,'Price impact','red',{sub:F.m((adjE-C.ebitda[0])*10),hot:1}));
     s.push(g.T(430,320,'Sellers push add-backs up; buyers push them down. The QoE is the referee.',{a:'middle',cls:'m'}));
   }else if(si===3){
+    s.push(g.table(50,70,[{t:'Proof of cash, FY25',w:300,a:'l'},{t:'$M',w:100}],[{c:['Revenue in the ledger',F.n(poc.rev,0)]},{c:['− Increase in receivables (not yet collected)',F.n(-poc.dAR,0)]},{c:['= Cash that should have arrived',F.n(poc.exp,0)],b:1,top:1},{c:['Deposits per bank statements',F.n(poc.bank,0)]},{c:['Unexplained gap',F.n(poc.gap,0)],b:1,hi:1,tone:'red',cc:[null,'red']}],{rh:34}));
+    s.push(g.T(50,300,'→ traced to revenue booked before customers paid: the same −$6M cut-off adjustment.',{cls:'b'}));
+    s.push(g.panel(510,70,'Cash conversion',[`adjusted EBITDA  ${F.n(adjE,0)}`,`− capex          ${F.n(C.capex[0],0)}`,`= ${F.n(adjE-C.capex[0],0)} → ${F.p(conv,0)} of EBITDA`,'','low or falling conversion =','profit that never becomes cash'],'blue',{w:300}));
+  }else if(si===4){
     s.push(g.panel(80,80,'Working capital peg',['buyer pays for a “normal” level','of NWC delivered at closing','QoE finds the average (seasonal)','shortfall → price reduced'],'blue',{w:330}));
     s.push(g.panel(460,80,'Debt-like items found',['gift-card balances (deferred','  revenue already spent)','unpaid taxes & bonuses','deferred capex on stores','→ deducted in the EV bridge'],'red',{w:330}));
   }else{
@@ -267,6 +272,9 @@ steps:[
   n:adj.map(a=>a[0])},
  {k:'insight',t:'Every dollar is worth ten',short:'Impact',m:{pv:F.m((adjE-C.ebitda[0])*10)},
   b:`A ${F.m(adjE-C.ebitda[0])} reduction in EBITDA at a 10x multiple is <b>${F.m((adjE-C.ebitda[0])*10)}</b> off the price. That is why sellers commission their own (vendor) QoE to get ahead of the findings.`},
+ {k:'technique',t:'Does profit turn into cash?',short:'Proof of cash',m:{pc:F.p(conv,0)},
+  b:`EBITDA is an accounting number, so a QoE also checks the <b>cash</b>. A <b>proof of cash</b> ties revenue in the books to deposits in the bank statements. Here ${F.m(poc.exp)} should have arrived but only ${F.m(poc.bank)} did: the ${F.m(-poc.gap)} gap is revenue booked before customers paid, which is the cut-off adjustment from step 2.\n\nThe team also tracks <b>cash conversion</b>: how much of EBITDA is left after capex (and working capital). ${F.p(conv,0)} here; a falling ratio is a red flag even when EBITDA looks fine.`,
+  ch:['+ Proof of cash catches fictitious or premature revenue','+ Cash conversion links back to the FCF lesson (02.3)']},
  {k:'technique',t:'Working capital and debt-like items',short:'NWC & debt',
   b:'QoE work also sets the <b>NWC peg</b> (the normal level of working capital the seller must deliver) and finds liabilities that behave like debt, such as gift-card balances or unpaid bonuses. Both move the final price through the EV bridge.'},
  {k:'recap',t:'QoE is not an audit',short:'vs audit',

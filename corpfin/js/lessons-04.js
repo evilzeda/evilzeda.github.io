@@ -6,17 +6,21 @@ const irr=(cfs)=>{let lo=-.9,hi=2;const npv=r=>cfs.reduce((a,c,t)=>a+c/Math.pow(
 const pubLev=o.debt/C.ebitda[0],pubCov=C.ebitda[0]/(o.debt*o.rate),lboLev=L.debt0/L.e0,lboI=T.reduce((a,t)=>a+t.amt*t.r,0),lboCov=L.e0/lboI;
 
 /* ======================================================= capital structure */
+/* same deal, same total sources, but the sponsor's cheque split to show every layer */
+const MEZ=150,PREF=300,COM=L.eq0-MEZ-PREF;
+const FULL=[['Term loan B (senior secured)',T[0].amt,'blue'],['Senior notes (unsecured)',T[1].amt,'purple'],['Subordinated notes (mezz)',MEZ,'orange'],['Preferred equity',PREF,'pink'],['Common equity',COM,'green']];
 ML.add({id:'cap-structure',title:'Capital Structure',min:11,lvl:'Intermediate',
 sub:'The layers of debt and equity that fund a company, and who gets paid first when things go wrong.',
 keys:'capital structure capital stack senior secured subordinated mezzanine preferred equity priority recovery absolute priority',
 learn:['The capital stack from senior debt to common equity','Priority and recovery in a downside','Why riskier layers cost more','A public company vs an LBO'],
 cheat:['Top of the stack (paid first): senior secured loans → senior unsecured notes → subordinated / mezzanine → preferred → common equity.','Lower in the stack = more risk = higher required return.','In a default, value flows down the stack (absolute priority) until it runs out.'],
-met:[['d','Total debt','bank'],['e','Equity cheque','pie'],['ev','Enterprise value','brief']],
+met:[['d','Total debt','bank'],['e','Total equity','pie'],['ev','Enterprise value','brief']],
 hero:1,
 draw(si,g){
   const s=[];
   if(si===0){
-    s.push(g.stack(330,50,170,380,[['Sponsor equity',L.eq0,'green'],['Senior notes (unsecured)',T[1].amt,'purple'],['Term loan B (senior secured)',T[0].amt,'blue']],{title:'LBO of Kopi Kita (sources)',fmt:v=>F.m(v)}));
+    s.push(g.stack(330,50,170,380,FULL.slice().reverse(),{title:'LBO of Kopi Kita: the full stack',fmt:v=>F.m(v)}));
+    {const tot=FULL.reduce((x,f)=>x+f[1],0),yd=50+380*(L.debt0+MEZ)/tot,bx=730;s.push(g.L([[bx-6,52],[bx,52],[bx,yd-3],[bx-6,yd-3]],'blue',{w:2}),g.T(bx+8,(52+yd)/2+4,`debt ${F.m(L.debt0+MEZ)}`,{cls:'b',c:'blue'}),g.L([[bx-6,yd+3],[bx,yd+3],[bx,428],[bx-6,428]],'green',{w:2}),g.T(bx+8,(yd+428)/2+4,`equity ${F.m(PREF+COM)}`,{cls:'b',c:'green'}))}
     s.push(g.T(200,70,'paid first ↑',{a:'middle',cls:'b',c:'blue'}),g.T(200,420,'paid last ↓',{a:'middle',cls:'b',c:'green'}),g.L([[200,85],[200,400]],'gray',{cls:'dash thin'}));
   }else if(si===1){
     s.push(g.T(430,40,'If the business is sold for less, who gets what?',{a:'middle',cls:'b'}));
@@ -36,18 +40,18 @@ draw(si,g){
 anim(si,t,g){
   if(si!==1)return '';
   const ev=U.lerp(L.uses,400,(Math.sin(t*.7)+1)/2);let left=ev,s='';
-  const parts=[['Term loan B',T[0].amt,'blue'],['Senior notes',T[1].amt,'purple'],['Equity',L.eq0,'green']];
-  s+=g.pill(430,80,`Sale value ${F.m(ev)}`,'yellow',{fs:13});
-  parts.forEach(([l,a,c],i)=>{const got=Math.max(0,Math.min(a,left));left-=got;const y=130+i*100,w=520;
+  const parts=[['Term loan B',T[0].amt,'blue'],['Senior notes',T[1].amt,'purple'],['Sub. notes (mezz)',MEZ,'orange'],['Preferred equity',PREF,'pink'],['Common equity',COM,'green']];
+  s+=g.pill(430,72,`Sale value ${F.m(ev)}`,'yellow',{fs:13});
+  parts.forEach(([l,a,c],i)=>{const got=Math.max(0,Math.min(a,left));left-=got;const y=105+i*70,w=500;
     s+=g.T(160,y+28,l,{a:'end',cls:'b'})+g.R(175,y,w,46,{rx:6,stroke:'var(--edge)',sw:1.3,fill:'var(--bg)'})+g.R(175,y,w*got/a,46,{rx:6,fill:`color-mix(in srgb,var(--${c}) 55%,var(--mixbase))`})+g.T(185+w,y+28,`${F.p(got/a,0)} recovered`,{cls:'b'})});
   return s;
 },
 steps:[
- {k:'setup',t:'The capital stack',short:'The stack',m:{d:F.m(L.debt0),e:F.m(L.eq0),ev:F.m(L.ev0)},
-  b:`If a sponsor buys ${o.name} for ${F.m(L.ev0)} (10.0x EBITDA), it funds the price with layers: a <b>term loan</b> secured on the company’s assets, unsecured <b>senior notes</b>, and its own <b>equity</b>.\n\nThe order of the layers is the order in which they get paid.`},
+ {k:'setup',t:'The capital stack',short:'The stack',m:{d:F.m(L.debt0+MEZ),e:F.m(PREF+COM),ev:F.m(L.ev0)},
+  b:`If a sponsor buys ${o.name} for ${F.m(L.ev0)} (10.0x EBITDA), it funds the price in layers, from safest to riskiest:\n\n<b>Senior secured</b> term loan (${F.m(T[0].amt)}), backed by the company’s assets. <b>Senior unsecured</b> notes (${F.m(T[1].amt)}). <b>Subordinated</b> “mezzanine” notes (${F.m(MEZ)}) from a mezz fund, which by contract rank behind the senior debt. <b>Preferred equity</b> (${F.m(PREF)}): a fixed return paid before common. <b>Common equity</b> (${F.m(COM)}), held by the sponsor and management.\n\nThe order of the layers is the order in which they get paid. (Later lessons keep it simple: debt plus one ${F.m(L.eq0)} equity cheque.)`},
  {k:'insight',t:'Priority in a downside',short:'Priority',
-  b:'If the business has to be sold or restructured, value flows down the stack: senior secured lenders are repaid first, then unsecured creditors, and equity gets whatever is left, often nothing.\n\nWatch the animation: as the sale value falls, equity is wiped out first, then the notes.',
-  ch:['+ Security (collateral) and seniority both protect lenders','! Equity is the first-loss layer']},
+  b:'If the business has to be sold or restructured, value flows down the stack: senior secured lenders are repaid first, then senior unsecured notes, then subordinated notes, then preferred equity. Common equity gets whatever is left, often nothing.\n\nWatch the animation: as the sale value falls, common equity is wiped out first, then preferred, then the mezz notes.',
+  ch:['+ Security (collateral) and seniority both protect lenders','+ Subordination is a contract: mezz lenders agree to be paid after senior lenders','! Common equity is the first-loss layer']},
  {k:'technique',t:'Risk sets the price',short:'Cost',
   b:'Because each layer is riskier than the one above it, it demands a higher return: about 7–8% for a secured loan, 9–11% for unsecured notes, low teens for mezzanine, and 20%+ for sponsor equity (illustrative; it moves with markets).'},
  {k:'tradeoff',t:'How much debt?',short:'Trade-off',
