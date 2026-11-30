@@ -13,6 +13,12 @@ const IAS36=['IAS 36 Impairment of Assets','https://www.ifrs.org/issued-standard
 const TSMD=['ASC 260 roadmap: 4.2 Treasury stock method','https://dart.deloitte.com/USDART/home/codification/presentation/asc260-10/roadmap-earnings-per-share/chapter-4-diluted-eps/4-2-treasury-stock-method','Deloitte DART · accounting guidance'];
 const BUF=['Berkshire Hathaway 2000 shareholder letter (on EBITDA)','https://www.berkshirehathaway.com/2000ar/2000letter.html','Warren Buffett · primary source'];
 const IPOB=['Updated Investor Bulletin: Investing in an IPO','https://www.investor.gov/news-alerts/investor-bulletins/investor-bulletin-investing-ipo','U.S. SEC, Investor.gov · bulletin'];
+const TPG=['OECD Transfer Pricing Guidelines for Multinational Enterprises and Tax Administrations 2022','https://doi.org/10.1787/0e655865-en','OECD · guidelines'];
+const TPG13=['BEPS Action 13: Country-by-Country Reporting','https://www.oecd.org/tax/beps/beps-actions/action13/','OECD · BEPS action'];
+const CBC=['Guidance on the Implementation of Country-by-Country Reporting (BEPS Action 13)','https://www.oecd.org/ctp/guidance-on-the-implementation-of-country-by-country-reporting-beps-action-13.pdf','OECD · guidance'];
+const GLOBE=['FAQs on the Model GloBE Rules (Pillar Two)','https://www.oecd.org/tax/beps/faqs-on-model-globe-rules.pdf','OECD · FAQ'];
+const EUMIN=['Minimum corporate taxation (Pillar Two in the EU)','https://taxation-customs.ec.europa.eu/taxation-1/corporate-taxation/minimum-corporate-taxation_en','European Commission'];
+const HMRC=['INTM421010: Transfer pricing methodologies, OECD Guidelines overview','https://www.gov.uk/hmrc-internal-manuals/international-manual/intm421010','HMRC International Manual'];
 ML.src={
   'three-statements':[W('Financial statement','Financial_statement'),W('Cash flow statement','Cash_flow_statement'),W('Balance sheet','Balance_sheet'),DAMV],
   'ebitda':[W('EBITDA','Earnings_before_interest,_taxes,_depreciation_and_amortization'),BUF,W('Income statement','Income_statement')],
@@ -60,5 +66,14 @@ ML.src={
   'revenue-multiples':[W('Valuation using multiples','Valuation_using_multiples'),W('PEG ratio','PEG_ratio'),W('Price–sales ratio','Price%E2%80%93sales_ratio')],
   'real-options':[W('Real options valuation','Real_options_valuation'),W('Decision tree','Decision_tree'),W('Black–Scholes model','Black%E2%80%93Scholes_model')],
   'choosing-method':[W('Business valuation','Business_valuation'),DAMV,DAM]
+  ,'transfer-pricing':[W('Transfer pricing','Transfer_pricing'),TPG,W('Related-party transaction','Related-party_transaction')],
+  'internal-tp':[W('Transfer pricing','Transfer_pricing'),W('Management accounting','Management_accounting'),W('Opportunity cost','Opportunity_cost')],
+  'tp-tax':[W('Base erosion and profit shifting','Base_erosion_and_profit_shifting'),TPG,TPG13],
+  'arms-length':[TPG,W('Arm’s length principle','Arm%27s_length_principle'),HMRC],
+  'tp-traditional':[TPG,HMRC,W('Transfer pricing','Transfer_pricing')],
+  'tp-profit-methods':[TPG,HMRC,W('Transfer pricing','Transfer_pricing')],
+  'tp-documentation':[TPG13,CBC,TPG],
+  'pillar-two':[GLOBE,EUMIN,W('Global minimum corporate tax rate','Global_minimum_corporate_tax_rate')],
+  'tp-valuation':[TPG,W('Due diligence','Due_diligence'),W('Minority interest','Minority_interest')]
 };
 })();
