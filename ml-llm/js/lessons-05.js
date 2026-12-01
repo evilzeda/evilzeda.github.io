@@ -247,6 +247,6 @@ steps:[
  {k:'math',t:'The three gates',short:'Gates',
   b:'Each gate is a small sigmoid layer that outputs values between 0 and 1. The <b>forget</b> gate decides what to erase from c, the <b>input</b> gate what new information to write, and the <b>output</b> gate what part of c to expose as h.\n\nThe <b>GRU</b> merges these into two gates with similar results.'},
  {k:'insight',t:'The seq2seq bottleneck',short:'Bottleneck',m:{issue:'bottleneck + sequential'},
-  b:'For translation, an encoder RNN compresses the source sentence into one vector, and a decoder RNN generates the output from it. Long sentences lose detail in that single vector.\n\nAnd because step t needs step t−1, training cannot be parallelised across the sequence. <b>Attention</b> (module 07) solves the first problem; the <b>transformer</b> solves both.'}
+  b:'For translation, an encoder RNN compresses the source sentence into one vector, and a decoder RNN generates the output from it. Long sentences lose detail in that single vector.\n\nAnd because step t needs step t−1, training cannot be parallelised across the sequence. <b>Attention</b> (module 11) solves the first problem; the <b>transformer</b> solves both.'}
 ]});
 })();

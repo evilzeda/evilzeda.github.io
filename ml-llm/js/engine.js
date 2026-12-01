@@ -6,16 +6,20 @@
 
 /* ------------------------------------------------------------------ catalog */
 const MODULES = [
-  {id:'foundations',num:'01',title:'Foundations',c:'brown',lessons:['what-is-ml','overfitting','gradient-descent','evaluation']},
-  {id:'supervised',num:'02',title:'Supervised Learning',c:'green',lessons:['linear-regression','logistic-regression','regularization','naive-bayes','knn','svm']},
-  {id:'trees',num:'03',title:'Trees & Ensembles',c:'yellow',lessons:['decision-trees','random-forest','gradient-boosting']},
-  {id:'unsupervised',num:'04',title:'Unsupervised Learning',c:'purple',lessons:['k-means','dbscan-hierarchical','gmm-em','pca','tsne-umap']},
-  {id:'neural',num:'05',title:'Neural Networks',c:'blue',lessons:['perceptron-mlp','backpropagation','training-tricks','cnn','rnn-lstm']},
-  {id:'beyond',num:'06',title:'Beyond Labels',c:'orange',lessons:['reinforcement-learning','autoencoders-vae','gans-diffusion','kalman-filter']},
-  {id:'llm-read',num:'07',title:'How LLMs Read',c:'pink',lessons:['tokenization','embeddings','attention','multi-head','positional-encoding']},
-  {id:'transformer',num:'08',title:'Inside the Transformer',c:'red',lessons:['transformer-block','gpt-decoder','sampling','context-window','scaling-laws','looped-transformers']},
-  {id:'llm-use',num:'09',title:'Making LLMs Useful',c:'gray',lessons:['pretraining','alignment','lora-quantization','rag','agents']},
-  {id:'media',num:'10',title:'Images & Video',c:'purple',lessons:['text-to-image','text-to-video','video-platforms']}
+  {id:'probability',num:'01',title:'Probability & Inference',c:'blue',lessons:['chance-expectation','distributions','central-limit','confidence-intervals','bayesian-inference','maximum-likelihood','markov-mcmc','hierarchical-models']},
+  {id:'testing',num:'02',title:'Statistical Testing',c:'orange',lessons:['hypothesis-testing','t-tests','chi-square-anova','permutation-tests','power-sample-size','multiple-testing']},
+  {id:'experiments',num:'03',title:'Experimentation',c:'green',lessons:['ab-testing','cuped','sequential-testing','bandits','switchback','quasi-experiments']},
+  {id:'causality',num:'04',title:'Regression, Time & Causality',c:'yellow',lessons:['correlation-regression','time-series','survival-analysis','causal-graphs','uplift-modeling']},
+  {id:'foundations',num:'05',title:'Foundations',c:'brown',lessons:['what-is-ml','overfitting','gradient-descent','evaluation','data-prep-leakage','hyperparameter-tuning','ml-in-production']},
+  {id:'supervised',num:'06',title:'Supervised Learning',c:'green',lessons:['linear-regression','logistic-regression','regularization','naive-bayes','knn','svm','imbalanced-calibration','explainability','recommender-systems']},
+  {id:'trees',num:'07',title:'Trees & Ensembles',c:'yellow',lessons:['decision-trees','random-forest','gradient-boosting']},
+  {id:'unsupervised',num:'08',title:'Unsupervised Learning',c:'purple',lessons:['k-means','dbscan-hierarchical','gmm-em','pca','tsne-umap','anomaly-detection']},
+  {id:'neural',num:'09',title:'Neural Networks',c:'blue',lessons:['perceptron-mlp','backpropagation','training-tricks','cnn','rnn-lstm','contrastive-learning','graph-neural-networks']},
+  {id:'beyond',num:'10',title:'Beyond Labels',c:'orange',lessons:['reinforcement-learning','autoencoders-vae','gans-diffusion','kalman-filter']},
+  {id:'llm-read',num:'11',title:'How LLMs Read',c:'pink',lessons:['tokenization','embeddings','attention','multi-head','positional-encoding']},
+  {id:'transformer',num:'12',title:'Inside the Transformer',c:'red',lessons:['transformer-block','gpt-decoder','sampling','context-window','scaling-laws','looped-transformers','mixture-of-experts','fast-inference']},
+  {id:'llm-use',num:'13',title:'Making LLMs Useful',c:'gray',lessons:['pretraining','alignment','lora-quantization','rag','agents','reasoning-models','llm-evaluation','prompting-structured-output','distillation-synthetic-data','interpretability']},
+  {id:'media',num:'14',title:'Images & Video',c:'purple',lessons:['text-to-image','text-to-video','video-platforms','vision-language-speech']}
 ];
 const KINDS = {setup:['Setup','gray'],problem:['Problem','red'],solution:['Solution','green'],technique:['Technique','blue'],tradeoff:['Trade-off','yellow'],insight:['Insight','purple'],recap:['Recap','brown'],math:['Math','pink']};
 const LESSONS = {};
@@ -59,7 +63,11 @@ const IC = {
   img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/>',
   sparkle:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
   dollar:'<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
-  x:'<path d="M6 6l12 12M18 6 6 18"/>'
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  flask:'<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/>',
+  coin:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><path d="M12 9.5v5"/>',
+  bell:'<path d="M2 20h20"/><path d="M3 20c3 0 4-14 9-14s6 14 9 14"/>',
+  split:'<path d="M12 21v-7M12 14 6 8M12 14l6-6M6 8V4M18 8V4M4 6l2-2 2 2M16 6l2-2 2 2"/>'
 };
 const icon=(n,s=16,cls='')=>`<svg class="i ${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||IC.layers}</svg>`;
 
@@ -217,7 +225,7 @@ function shell(){
   <header class="top">
     <button class="tb menu-b" id="menuB" aria-label="Lessons">${icon('list',18)}</button>
     <a class="brand" href="#/"><span class="logo">${icon('brain',18)}</span><span>Beyond <mark>Curve</mark></span></a>
-    <nav class="tabs"><a href="#/" id="tabHome">${icon('home',15)}Home</a><a href="#/" id="tabLearn">${icon('book',15)}Learn</a><a href="#/cheatsheet" id="tabCheat">${icon('doc',15)}Cheatsheet</a></nav>
+    <nav class="tabs"><a href="#/" id="tabHome">${icon('home',15)}Home</a><a href="#/" id="tabLearn">${icon('book',15)}Learn</a><a href="#/lab" id="tabLab">${icon('flask',15)}Lab</a><a href="#/cheatsheet" id="tabCheat">${icon('doc',15)}Cheatsheet</a></nav>
     <div class="sp"></div>
     <label class="search">${icon('search',15)}<input id="q" placeholder="Search lessons…" autocomplete="off"><kbd>Ctrl K</kbd></label>
     <button class="tb" id="themeB" aria-label="Toggle theme" title="Theme (T)"></button>
@@ -295,6 +303,7 @@ function lessonView(L){
       <div class="sc-nav"><button class="btn" id="backB">← Back</button><button class="btn pri" id="nextB"><span id="nextL"></span><span>→</span></button></div>
       <div class="keys"><kbd>←</kbd><kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause</div>
     </section>
+    ${L.lab&&ML.LABS&&ML.LABS[L.lab]?`<a class="card trylab" href="#/lab/${L.lab}">${icon('flask',18)}<span><b>Play with it in the Lab</b><small>${esc(ML.LABS[L.lab][1])}: ${esc(ML.LABS[L.lab][2])}</small></span>${icon('arrow',14)}</a>`:''}
     <section class="card learn"><div class="lt">YOU'LL LEARN</div><ul id="learn">${L.learn.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>
     <section class="card srccard"><div class="lt">${icon('book',12)} READ MORE · PAPERS &amp; SOURCES</div><p class="srcnote">The full story lives here: original papers, textbook chapters and the best explainers.</p>${sourcesHTML(L)}</section>`;
   $('#spRow').innerHTML=L.steps.map((s,i)=>`<button data-i="${i}" title="${esc(s.t)}"><span class="n">${i+1}</span><span class="t">${esc(s.short||s.t)}</span></button>`).join('');
@@ -377,12 +386,14 @@ function homeView(){
     <div class="h-stage" id="stage">${stageSVG()}</div>
     <div class="h-hero">
       <div class="h-bar">${MODULES.map((m,i)=>`<i style="background:var(--${m.c});animation-delay:${(i*0.07).toFixed(2)}s"></i>`).join('')}</div>
-      <div class="h-kick">Machine learning &amp; large language models · ${MODULES.length} modules · ${ORDER.length} lessons · ${total} animated steps · ${papers.size} sources</div>
+      <div class="h-kick">Statistics, machine learning &amp; LLMs · ${MODULES.length} modules · ${ORDER.length} lessons · ${total} animated steps · ${papers.size} sources</div>
       <h1 class="h-title">Beyond <mark>Curve</mark></h1><p class="h-sub">ML &amp; LLM step by step</p>
-      <p class="h-tag">From fitting a straight line to how a chatbot picks its next word. Every classic algorithm and every piece of a large language model (tokens, attention, transformers, context windows) is drawn and animated, and every lesson links to the original papers for the full reading.</p>
+      <p class="h-tag">From a coin flip to how a chatbot picks its next word. It starts with the statistics everything else stands on (probability, distributions, p-values, A/B tests, bandits and switchback experiments), then every classic machine-learning algorithm and every piece of a large language model (tokens, attention, transformers, context windows), all drawn and animated. The Lab lets you flip coins, draw samples and run experiments yourself, and every lesson links to the original papers for the full reading.</p>
       <div class="h-btns">
         <button class="btn pri" id="startB">${icon('play',13)}<span>Start from lesson 1</span></button>
         <button class="btn" id="llmB">${icon('msg',13)}<span>Jump to LLMs</span></button>
+        <button class="btn" id="statB">${icon('brain',13)}<span>Jump to ML</span></button>
+        <a class="btn" href="#/lab">${icon('flask',13)}<span>Open the Lab</span></a>
         ${last&&LESSONS[last]&&last!==first?`<button class="btn" id="contB">${icon('repeat',13)}<span>Continue: ${esc(LESSONS[last].title)}</span></button>`:''}
         <a class="btn" href="#/cheatsheet">${icon('doc',13)}<span>Cheatsheet</span></a>
       </div>
@@ -392,6 +403,7 @@ function homeView(){
     <aside class="h-list" id="hlist">${MODULES.map(m=>`<div class="hm"><div class="hm-h">${folderSVG(m.c)}<span class="num">${m.num}</span><h3>${m.title}</h3><small>${m.lessons.filter(id=>done.has(id)).length}/${m.lessons.length}</small></div>${m.lessons.map((id,i)=>{const L=LESSONS[id];if(!L)return'';return `<button class="hr${done.has(id)?' done':''}" data-id="${id}" style="--tc:var(--${m.c})"><span class="n">${m.num}.${i+1}</span><span class="tx"><b>${esc(L.title)}</b><small>${esc(L.sub)}</small></span><span class="meta">${done.has(id)?icon('check',13):`${L.min}m`}</span></button>`}).join('')}</div>`).join('')}</aside>`;
   $('#startB').onclick=()=>go(first,0);
   $('#llmB').onclick=()=>go('tokenization',0);
+  $('#statB').onclick=()=>go('what-is-ml',0);
   if($('#contB'))$('#contB').onclick=()=>go(last,0);
   const list=$('#hlist');let tmr=null;
   list.addEventListener('mouseover',e=>{const b=e.target.closest('.hr');if(!b)return;S.homeHover=true;clearTimeout(tmr);tmr=setTimeout(()=>preview(b.dataset.id),140)});
@@ -418,15 +430,17 @@ function route(){
   document.body.classList.remove('menu');
   const h=location.hash;
   const isHome=!h||h==='#'||h==='#/'||h.startsWith('#/home');
-  const isCheat=h.startsWith('#/cheatsheet');
+  const isCheat=h.startsWith('#/cheatsheet'),isLab=h.startsWith('#/lab');
+  if(ML.labStop&&!isLab)ML.labStop();
   const last=store.get('ml-last',null);
   $('#tabLearn').href=`#/${last&&LESSONS[last]?last:ORDER[0].id}/1`;
-  $('#tabHome').classList.toggle('on',isHome);$('#tabCheat').classList.toggle('on',isCheat);$('#tabLearn').classList.toggle('on',!isHome&&!isCheat);
-  document.body.classList.toggle('home',isHome);document.body.classList.toggle('wide',isCheat);
+  $('#tabHome').classList.toggle('on',isHome);$('#tabCheat').classList.toggle('on',isCheat);$('#tabLab').classList.toggle('on',isLab);$('#tabLearn').classList.toggle('on',!isHome&&!isCheat&&!isLab);
+  document.body.classList.toggle('home',isHome);document.body.classList.toggle('wide',isCheat||isLab);
   S.home=isHome;S.homeId=null;
   if(isHome){S.lesson=null;buildTree();homeView();document.title='Beyond Curve · ML & LLM step by step · evilzeda';window.scrollTo(0,0);return}
   $('#home').innerHTML='';
   if(isCheat){S.lesson=null;buildTree();cheatView();document.title='Cheatsheet · Beyond Curve';window.scrollTo(0,0);return}
+  if(isLab&&ML.lab){S.lesson=null;buildTree();$('#right').innerHTML='';ML.lab($('#center'),h.split('/')[2]||'');document.title='Lab · Beyond Curve';window.scrollTo(0,0);return}
   const m=h.match(/^#\/([\w-]+)\/?(\d+)?/);
   const id=m&&LESSONS[m[1]]?m[1]:ORDER[0].id;
   const L=LESSONS[id];
@@ -439,12 +453,12 @@ function route(){
 }
 
 /* ------------------------------------------------------------------ boot */
-const ML={g,U,MODULES,LESSONS,add(L){LESSONS[L.id]=L},start(){
+const ML={g,U,MODULES,LESSONS,icon,esc,add(L){LESSONS[L.id]=L},start(){
   shell();
   window.addEventListener('hashchange',route);
   document.addEventListener('keydown',e=>{
     if(e.ctrlKey&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus();return}
-    if(e.target.matches('input,textarea'))return;
+    if(e.target.matches('input,textarea,select'))return;
     const L=S.lesson;
     if(L&&e.key==='ArrowRight'){if(S.si<L.steps.length-1)go(L.id,S.si+1);else{const n=next(L.id);if(n)go(n.id,0)}}
     else if(L&&e.key==='ArrowLeft'&&S.si>0)go(L.id,S.si-1);

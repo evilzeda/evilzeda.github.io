@@ -38,7 +38,7 @@ draw(si,g){
   else if(si===4){s.push(this.grid(g,last,{pol:1,vals:false,robot:[1,3]}),g.panel(560,40,'Q-learning (unknown world)',['no map of the world given','try actions, observe r and s′:','Q(s,a) ← Q(s,a) + α·[ r','   + γ·maxQ(s′,·) − Q(s,a) ]','','ε-greedy:','  ε = 0.1 → 10% random move','  explore vs exploit'],'yellow'))}
   else{s.push(g.T(60,50,'Deep reinforcement learning',{cls:'h'}));
     [['DQN','2013','Q-function = a CNN on raw pixels; learned Atari games','blue'],['AlphaGo','2016','policy & value nets + tree search; beat Lee Sedol at Go','green'],['PPO','2017','stable policy-gradient method; workhorse of robotics & RLHF','purple'],['RLHF','2022','reward = a model of human preferences; makes ChatGPT helpful','red']].forEach(([n,y,d,c],i)=>s.push(g.box(140,110+i*80,140,56,n,c,{sub:y}),g.T(230,114+i*80,d,{cls:'m'})));
-    s.push(g.T(60,440,'RLHF returns in lesson 9.2: the "environment" is a conversation, the reward a learned judge.',{cls:'b'}))}
+    s.push(g.T(60,440,'RLHF returns in lesson 13.2: the "environment" is a conversation, the reward a learned judge.',{cls:'b'}))}
   return s.join('');
 },
 anim(si,t,g){if(si!==2)return '';const n=this.hist.length,i=Math.min(n-1,Math.floor((t*2)%(n+4)));return this.grid(g,this.hist[i])+g.pill(400,40,`sweep ${i}`,'green')},
@@ -95,7 +95,7 @@ steps:[
  {k:'setup',t:'Compress, then rebuild',short:'Autoencoder',m:{dim:'2',loss:'reconstruction',gen:'no'},
   b:'An <b>autoencoder</b> is two networks back to back. The <b>encoder</b> squeezes an input into a short <b>latent code</b> z; the <b>decoder</b> rebuilds the input from z. Training simply minimises the reconstruction error.\n\nBecause z is small, the network must keep only what matters.'},
  {k:'insight',t:'A learned map',short:'Latent space',
-  b:'Plot the 2D codes for thousands of digit images: the classes form clusters, though the model never saw a label. The latent space is a <b>learned coordinate system</b> where distance means similarity.\n\nThat is the same idea as word embeddings, coming up in module 07.'},
+  b:'Plot the 2D codes for thousands of digit images: the classes form clusters, though the model never saw a label. The latent space is a <b>learned coordinate system</b> where distance means similarity.\n\nThat is the same idea as word embeddings, coming up in module 11.'},
  {k:'problem',t:'Gaps in the map',short:'Gaps',m:{gen:'badly'},
   b:'Could we generate new digits by decoding random points? Mostly no: the codes are scattered with big empty gaps, and the decoder never learned what lives there.'},
  {k:'solution',t:'Variational autoencoder',short:'VAE',m:{loss:'recon + KL'},

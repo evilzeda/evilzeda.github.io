@@ -98,7 +98,7 @@ steps:[
  {k:'insight',t:'Context changes the vector',short:'Contextual',m:{sim:'context-dependent'},
   b:'A table gives “bank” one vector, whether by a river or with money. That is a <b>static</b> embedding.\n\nInside a transformer, each layer mixes information from surrounding tokens into every vector, so by the middle layers the two “bank”s point in different directions. These <b>contextual embeddings</b> are what attention builds.'},
  {k:'recap',t:'Sizes',short:'Sizes',m:{d:'768 – 12,288',params:'up to ~600M'},
-  b:'Embedding widths have grown with model size. Separate <b>embedding models</b> produce one vector per sentence or document. They power semantic search and RAG (lesson 9.4).'}
+  b:'Embedding widths have grown with model size. Separate <b>embedding models</b> produce one vector per sentence or document. They power semantic search and RAG (lesson 13.4).'}
 ]});
 
 /* ======================================================= attention */
@@ -129,7 +129,7 @@ draw(si,g){
     for(let i=0;i<10;i++)for(let j=i+1;j<10;j++)s.push(g.R(150+j*34+1,90+i*34+1,32,32,{fill:'var(--gray-bg)',rx:4}));
     s.push(g.panel(540,90,'The attention matrix',['row = a token’s query','column = keys it looks at','each row sums to 1','','grey = masked future:','a token may only look','LEFT (causal / decoder)','','row "it" → column "animal"'],'orange'))}
   else{s.push(g.T(60,50,'One formula',{cls:'h'}),g.box(430,120,520,70,'Attention(Q, K, V) = softmax( QKᵀ / √dₖ ) · V','orange',{fs:16}));
-    s.push(g.panel(60,200,'All tokens at once',['Q, K, V are matrices (n × dₖ)','QKᵀ is an n × n table of scores','one matrix multiply: GPUs love it','no sequential loop like an RNN'],'green'),g.panel(450,200,'The catch: n²',['1k tokens   → 1 M scores per head','100k tokens → 10 B scores per head','long context is expensive','(lesson 8.4: KV cache, FlashAttention)'],'red'))}
+    s.push(g.panel(60,200,'All tokens at once',['Q, K, V are matrices (n × dₖ)','QKᵀ is an n × n table of scores','one matrix multiply: GPUs love it','no sequential loop like an RNN'],'green'),g.panel(450,200,'The catch: n²',['1k tokens   → 1 M scores per head','100k tokens → 10 B scores per head','long context is expensive','(lesson 12.4: KV cache, FlashAttention)'],'red'))}
   return s.join('');
 },
 anim(si,t,g){if(si!==3)return '';return ''},

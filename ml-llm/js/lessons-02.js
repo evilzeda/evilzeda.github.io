@@ -48,7 +48,7 @@ steps:[
  {k:'math',t:'Mean squared error',short:'MSE',
   b:'Square each residual (so signs don’t cancel and big misses count extra) and average them. That is the <b>mean squared error</b>, the loss for regression.\n\nGeometrically: the total area of the red squares. Least squares = make that area as small as possible.'},
  {k:'solution',t:'Fit by gradient descent',short:'Fit (GD)',
-  b:'Using the gradients of MSE with respect to w and b, gradient descent swings and lifts the line until the squares are as small as they can get.\n\nThis is exactly the loop from lesson 1.3, now with two weights.',
+  b:'Using the gradients of MSE with respect to w and b, gradient descent swings and lifts the line until the squares are as small as they can get.\n\nThis is exactly the loop from lesson 5.3, now with two weights.',
   n:['Predict with current w, b','Compute residuals','Step w and b against the gradient','Repeat until MSE stops falling']},
  {k:'technique',t:'Or solve it directly',short:'Closed form',
   b:'Linear regression is special: the minimum has a formula, the <b>normal equation</b> <code>w = (XᵀX)⁻¹Xᵀy</code>. One matrix solve, no learning rate.\n\nWith millions of rows or features, gradient descent is still preferred because the matrix inverse gets expensive.'},
@@ -95,7 +95,7 @@ steps:[
  {k:'problem',t:'Yes/no answers',short:'The problem',m:{z:'—',p:'—'},
   b:'Now the target is a <b>class</b>: did the student pass (1) or fail (0)? Fitting a straight line gives predictions below 0 and above 1, which make no sense as probabilities.'},
  {k:'solution',t:'The sigmoid',short:'Sigmoid',m:{z:'w·x + b',p:'σ(z)'},
-  b:'Keep the weighted sum <code>z = w·x + b</code>, but pass it through the <b>sigmoid</b> σ, an S-curve that squashes any number into (0, 1).\n\nNow the output is a probability. Predict “pass” when it’s above 0.5 (or another threshold, lesson 1.4).'},
+  b:'Keep the weighted sum <code>z = w·x + b</code>, but pass it through the <b>sigmoid</b> σ, an S-curve that squashes any number into (0, 1).\n\nNow the output is a probability. Predict “pass” when it’s above 0.5 (or another threshold, lesson 5.4).'},
  {k:'math',t:'Cross-entropy loss',short:'Log loss',m:{loss:'−log p'},
   b:'MSE behaves badly with probabilities, so we use <b>cross-entropy</b>: the negative log of the probability given to the correct answer.\n\nIt barely punishes confident right answers and punishes confident wrong answers enormously. Minimise it with gradient descent. This is the same loss used to train every LLM.'},
  {k:'insight',t:'Decision boundaries',short:'Boundary',
@@ -140,7 +140,7 @@ steps:[
  {k:'solution',t:'Add a penalty',short:'Penalty',
   b:'Add <code>λ · Σ w²</code> to the loss. Now gradient descent must balance fitting the data against keeping weights small.\n\nEven a tiny λ tames the swings. In deep learning the same trick is called <b>weight decay</b>.'},
  {k:'solution',t:'A good λ',short:'Good λ',
-  b:'With a well-chosen λ the high-degree model behaves like a sensible smooth curve, and test error drops to near the best we saw in lesson 1.2.\n\nλ is a <b>hyperparameter</b>: choose it on validation data, not training data.'},
+  b:'With a well-chosen λ the high-degree model behaves like a sensible smooth curve, and test error drops to near the best we saw in lesson 5.2.\n\nλ is a <b>hyperparameter</b>: choose it on validation data, not training data.'},
  {k:'tradeoff',t:'Too much',short:'Too strong',
   b:'Crank λ up and the penalty wins: weights shrink towards zero and the curve flattens out. We have pushed the model back into <b>underfitting</b>.\n\nRegularisation is a dial between variance (left) and bias (right).'},
  {k:'insight',t:'L1 vs L2',short:'L1 vs L2',m:{lam:'—',norm:'—',te:'—'},
@@ -224,11 +224,11 @@ steps:[
  {k:'solution',t:'Neighbours vote',short:'Vote',
   b:'Measure distance (usually Euclidean) to every stored point, take the k nearest, and let them vote. For regression, average their values instead.\n\nWeighting votes by 1/distance makes close neighbours count more.'},
  {k:'problem',t:'k = 1 overfits',short:'k = 1',m:{k:'1'},
-  b:'With k = 1 every training point owns the space around it. The boundary is jagged and a single mislabelled point carves out its own island.\n\nTraining accuracy is 100%, a warning sign we know from lesson 1.2.'},
+  b:'With k = 1 every training point owns the space around it. The boundary is jagged and a single mislabelled point carves out its own island.\n\nTraining accuracy is 100%, a warning sign we know from lesson 5.2.'},
  {k:'tradeoff',t:'Large k smooths',short:'k = 25',m:{k:'25'},
   b:'With many voters the boundary becomes smooth and robust. Too large and minority regions get outvoted entirely.\n\nPick k on validation data; odd k avoids ties in binary problems.'},
  {k:'tradeoff',t:'Scaling & dimensions',short:'Pitfalls',m:{k:'—',vote:'—',pred:'—'},
-  b:'Distances are only meaningful if features share a scale, so standardise first. And in very high dimensions distances concentrate, so neighbours stop being informative.\n\nThe modern answer is to first map data into a learned <b>embedding</b> space where distance means similarity (lesson 7.2).'}
+  b:'Distances are only meaningful if features share a scale, so standardise first. And in very high dimensions distances concentrate, so neighbours stop being informative.\n\nThe modern answer is to first map data into a learned <b>embedding</b> space where distance means similarity (lesson 11.2).'}
 ]});
 
 /* ======================================================= SVM */

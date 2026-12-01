@@ -64,7 +64,7 @@ steps:[
   b:'Each example is a list of numbers (<b>features</b>) plus the correct answer (a <b>label</b>). The algorithm learns a function from features to label.\n\nIf the label is a category it is <b>classification</b>; if it is a number (a house price) it is <b>regression</b>. Most of this course is supervised.',
   ch:['+ Classification: predict a category','+ Regression: predict a number']},
  {k:'technique',t:'Unsupervised learning',short:'Unsupervised',m:{para:'Unsupervised',in:'features only',out:'groups / structure'},
-  b:'Same points, but nobody told us which is which. Unsupervised learning finds <b>structure</b> on its own: here, two obvious groups.\n\nIt is used for customer segmentation, compressing data, and spotting outliers. Module 04 covers it.'},
+  b:'Same points, but nobody told us which is which. Unsupervised learning finds <b>structure</b> on its own: here, two obvious groups.\n\nIt is used for customer segmentation, compressing data, and spotting outliers. Module 08 covers it.'},
  {k:'technique',t:'Reinforcement learning',short:'Reinforcement',m:{para:'Reinforcement',in:'state + reward',out:'next action'},
   b:'An <b>agent</b> acts in an <b>environment</b> and receives a <b>reward</b>. Nobody shows it the right action; it discovers which actions pay off over time.\n\nThis is how game-playing AIs learn, and (as RLHF) how chat models learn to be helpful.',
   n:['Agent picks an action','Environment returns a new state and a reward','Agent updates its policy']},
@@ -131,9 +131,9 @@ steps:[
   b:'With 10 parameters for 10 points, the curve passes through every training point: training error is almost zero.\n\nBut between the points it swings wildly, so test error explodes. The model <b>memorised the noise</b>. This is <b>overfitting</b>, or <b>high variance</b>.',
   tip:['Rule of thumb','A big gap between training and test error is the signature of overfitting.']},
  {k:'insight',t:'The U-shaped curve',short:'U-curve',
-  b:'Plot both errors as complexity grows. Training error always falls. Test error falls, bottoms out, then rises.\n\nThe best model sits at the bottom of the U. Regularisation (lesson 2.3), more data, and early stopping all push that bottom lower.'},
+  b:'Plot both errors as complexity grows. Training error always falls. Test error falls, bottoms out, then rises.\n\nThe best model sits at the bottom of the U. Regularisation (lesson 6.3), more data, and early stopping all push that bottom lower.'},
  {k:'math',t:'Bias and variance',short:'Bias-variance',
-  b:'Expected test error splits into <b>bias²</b> (systematic error from a too-simple model), <b>variance</b> (sensitivity to the particular training sample) and irreducible <b>noise</b>.\n\nSimple models: high bias, low variance. Flexible models: low bias, high variance. Ensembles (module 03) cut variance; boosting cuts bias.'},
+  b:'Expected test error splits into <b>bias²</b> (systematic error from a too-simple model), <b>variance</b> (sensitivity to the particular training sample) and irreducible <b>noise</b>.\n\nSimple models: high bias, low variance. Flexible models: low bias, high variance. Ensembles (module 07) cut variance; boosting cuts bias.'},
  {k:'recap',t:'Validation & cross-validation',short:'Validation',
   b:'Split data three ways: <b>train</b> to fit, <b>validation</b> to choose settings (degree, k, learning rate), <b>test</b> touched once at the end for an honest score.\n\nWith little data, <b>k-fold cross-validation</b> rotates which fold is held out and averages the scores.',
   ch:['! Tuning on the test set leaks it: the score becomes optimistic','+ Time series: validate on the future, never shuffle']}
@@ -205,7 +205,7 @@ steps:[
  {k:'technique',t:'Stochastic & mini-batch GD',short:'SGD',m:{lr:'0.18'},
   b:'Computing the exact gradient needs a pass over <b>all</b> the data, for every step. <b>Stochastic gradient descent</b> estimates it from one example, and <b>mini-batch</b> GD from, say, 32 to 4,096.\n\nThe path is noisier but each step is thousands of times cheaper, so it wins overall. Every LLM is trained this way.'},
  {k:'tradeoff',t:'Local minima',short:'Bumpy losses',
-  b:'Real loss surfaces are not perfect bowls. Gradient descent only sees the local slope, so it can settle in a <b>local minimum</b> or crawl across a flat <b>saddle</b>.\n\nIn very high dimensions true bad local minima turn out to be rare; momentum and adaptive optimisers like <b>Adam</b> (lesson 5.3) handle the rest.'}
+  b:'Real loss surfaces are not perfect bowls. Gradient descent only sees the local slope, so it can settle in a <b>local minimum</b> or crawl across a flat <b>saddle</b>.\n\nIn very high dimensions true bad local minima turn out to be rare; momentum and adaptive optimisers like <b>Adam</b> (lesson 9.3) handle the rest.'}
 ]});
 
 /* ======================================================= evaluation */
