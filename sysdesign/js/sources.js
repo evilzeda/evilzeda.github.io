@@ -175,7 +175,14 @@ SD.src={
   'payments':[
     ['Idempotent requests','https://docs.stripe.com/api/idempotent_requests','Stripe API reference'],
     ['Designing robust and predictable APIs with idempotency','https://stripe.com/blog/idempotency','Stripe Blog'],
-    W('Double-entry bookkeeping','Double-entry_bookkeeping')]
+    W('Double-entry bookkeeping','Double-entry_bookkeeping')],
+  'doc-converter':[
+    ['DOCX (Office Open XML) format description','https://loc.gov/preservation/digital/formats/fdd/fdd000397.shtml','Library of Congress'],
+    W('Office Open XML file formats','Office_Open_XML_file_formats'),
+    ['Why reading PDFs is hard (content streams, reading order)','https://www.llamaindex.ai/blog/why-reading-pdfs-is-hard','LlamaIndex Blog'],
+    ['pdf2docx: rule-based PDF → DOCX (PyMuPDF + python-docx)','https://github.com/artifexsoftware/pdf2docx','Artifex · GitHub'],
+    ['LibreOffice command line (--convert-to, implies --headless)','https://manpages.debian.org/trixie/libreoffice-common/libreoffice.1.en.html','Debian manpages'],
+    W('Optical character recognition','Optical_character_recognition')]
 };
 })();
 

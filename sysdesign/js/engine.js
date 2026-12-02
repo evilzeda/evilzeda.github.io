@@ -14,7 +14,7 @@ const MODULES = [
   {id:'security',num:'07',title:'Security',c:'red',lessons:['authentication','authorization','encryption']},
   {id:'shipping',num:'08',title:'Shipping',c:'pink',lessons:['testing','cicd']},
   {id:'design',num:'09',title:'Whole Systems',c:'gray',lessons:['hld-lld','design-url-shortener','design-news-feed','design-chat','design-content-check']},
-  {id:'cases',num:'10',title:'Real-World Cases',c:'blue',lessons:['docker-internals','uber-matching','youtube-live','netflix-streaming','collab-docs','payments']}
+  {id:'cases',num:'10',title:'Real-World Cases',c:'blue',lessons:['docker-internals','uber-matching','youtube-live','netflix-streaming','collab-docs','payments','doc-converter']}
 ];
 const KINDS = {setup:['Setup','gray'],problem:['Problem','red'],solution:['Solution','green'],technique:['Technique','blue'],tradeoff:['Trade-off','yellow'],insight:['Insight','purple'],recap:['Recap','brown']};
 const LESSONS = {};

@@ -297,4 +297,63 @@ steps:[
   e:[E('mer','api','req','key'),E('api','idem','both',''),E('api','net','both',''),E('api','led','req',''),E('api','hook','req','')],par:1}
 ]});
 
+
+/* ------------------------------------------------------------ PDF <-> Word */
+SD.add({id:'doc-converter',title:'How PDF ↔ Word Converters Work',min:15,lvl:'Intermediate',orig:false,
+sub:'Why Word → PDF is easy and PDF → Word is a reconstruction job: file formats, layout analysis, OCR, and the upload–queue–worker pipeline behind a converter site.',
+keys:'pdf word docx converter ocr layout analysis reading order libreoffice headless ooxml queue worker sandbox presigned url',
+learn:['Why a PDF is a page of positioned glyphs and a .docx is a flowing document','Word → PDF: lay out once, then “print”','PDF → Word: rebuild lines, paragraphs, tables and reading order','When OCR is needed (scanned PDFs)','The service around it: direct upload, job queue, sandboxed workers, expiring downloads'],
+cheat:['.docx = ZIP of XML parts (document.xml, styles, media): paragraphs and runs that reflow.','PDF = drawing instructions: “put glyph g at (x,y) in font f”. No paragraphs, no reading order stored.','Word → PDF: a layout engine (e.g. LibreOffice headless) paginates, embeds fonts, writes PDF. Deterministic.','PDF → Word: extract glyphs → words → lines → blocks → columns/tables → paragraphs → write OOXML. Heuristic, never 100%.','No text layer? Render pages to images and OCR them.','Upload straight to object storage, queue a job, run workers in a sandbox with time/memory limits, auto-delete files.'],
+met:[['dir','Direction','repeat'],['stage','Stage','list'],['pg','Pages done','doc'],['q','Queue depth','layers']],
+nodes:{
+  u:D(-34,4,'user'),
+  api:B(-20,4,'blue','code',['Convert','API']),
+  obj:DB(-6,-20,'object storage',{c:'purple',w:2.4}),
+  q:Q(-8,8,4,'jobs',{cap:6}),
+  w2p:B(12,-6,'green','doc',['Word → PDF'],{s:'layout engine',w:2.8}),
+  ext:B(12,14,'orange','search',['Parse PDF'],{s:'glyphs + positions',w:2.8}),
+  lay:B(26,14,'yellow','grid',['Layout','analysis'],{w:2.8}),
+  ocr:B(26,-6,'pink','eye',['OCR'],{s:'scanned pages',w:2.4}),
+  dw:B(32,26,'brown','file',['Write','.docx'],{w:2.4}),
+  st:B(-20,24,'gray','bell',['Status'],{s:'progress',w:2.4})
+},
+steps:[
+ {k:'setup',t:'Two very different formats',short:'Formats',v:'u',
+  b:'A <b>.docx</b> is a ZIP of XML files. Its main part describes <i>content and structure</i>: paragraphs, runs of text with a style, tables, images. It has no fixed pages; Word lays it out when you open it, and the text reflows if you change the margins.\n\nA <b>PDF</b> describes <i>finished pages</i>: “draw glyph <code>T</code> in font F3 at x=72, y=700”. It has no idea that those glyphs form a word, a paragraph or a table.',
+  tip:['Try it','Rename a .docx to .zip and open it: you’ll see word/document.xml, styles.xml and a media folder.'],
+  ch:['+ .docx: flowing structure','+ PDF: positioned glyphs on fixed pages'],m:{dir:'—',stage:'—',pg:'—',q:0}},
+ {k:'technique',t:'Upload straight to storage',short:'Upload',v:'api obj',
+  b:'Files can be hundreds of MB, so the API doesn’t stream them through its own servers. It returns a short-lived <b>pre-signed URL</b> and the browser uploads directly to object storage. The API then records a job: <code>{id, input key, from: pdf, to: docx}</code>.',
+  ch:['+ Pre-signed upload URL','+ API stays light'],e:[E('u','api','req','convert report.pdf → docx'),E('api','u','req','upload URL',{tone:'green',lp:.6,ly:16}),E('u','obj','req','PUT 18 MB',{via:[[-34,-20]]})],m:{stage:'uploaded'}},
+ {k:'technique',t:'Queue the job',short:'Queue',v:'q st',
+  b:'Conversions take seconds to minutes and use lots of CPU, so they go on a <b>job queue</b>. The user gets a job ID right away and the page polls (or listens on a WebSocket) for status.\n\nThe queue also absorbs spikes: if 5,000 people convert at 9 a.m., jobs wait a little instead of crashing the servers.',
+  ch:['+ Job enqueued, ID returned','+ Status via polling / push'],e:[E('api','q','req','job 51f2'),E('u','st','both','status?')],m:{q:'37',stage:'queued'}},
+ {k:'solution',t:'Word → PDF: lay out and print',short:'Word → PDF',v:'w2p',
+  b:'This direction is the easy one. A worker opens the .docx in a <b>layout engine</b> (for example LibreOffice running headless: <code>soffice --convert-to pdf</code>), which does what Word does on screen: applies styles, breaks lines, paginates, places images. Then it writes each page as PDF drawing instructions and embeds the fonts.\n\nThe result is deterministic. Differences usually come from <b>missing fonts</b>: if the server doesn’t have the document’s font, it substitutes one and line breaks shift.',
+  ch:['+ Structure → pages (no guessing)','! Missing font → different line breaks'],e:[E('q','w2p','req','job (docx → pdf)'),E('obj','w2p','both','read / write')],s:{w2p:{cpu:.6}},m:{dir:'Word → PDF',stage:'rendering'}},
+ {k:'technique',t:'PDF → Word: read the glyphs',short:'Parse',v:'ext',
+  b:'The reverse needs <b>reconstruction</b>. The worker parses each page’s content stream and gets a list of characters with font, size and coordinates, plus images and drawn lines.\n\nThe order in the file is whatever the PDF producer chose. It often isn’t reading order, and a word may even be split into separate pieces like “T” + “his”.',
+  ch:['+ chars + (x, y) + font','! Stored order ≠ reading order'],e:[E('q','ext','req','job (pdf → docx)'),E('obj','ext','req','report.pdf')],s:{ext:{cpu:.5},w2p:{cpu:0}},m:{dir:'PDF → Word',stage:'parsing'},
+  p:[{at:'ext',dx:-200,dy:90,title:'What the PDF contains',c:'orange',lines:['BT /F3 11 Tf','72 700 Td (Quar) Tj','98.4 700 Td (terly) Tj','310 700 Td (Revenue) Tj','ET']}]},
+ {k:'technique',t:'Rebuild the structure',short:'Layout',v:'lay',
+  b:'<b>Layout analysis</b> works bottom-up with geometry: characters close together on the same baseline become words, words become lines, lines with similar spacing and left edge become <b>blocks</b>. Big vertical gaps split columns. Grids of ruling lines (or aligned columns of text) become <b>tables</b>. Font size and weight suggest headings.\n\nFinally it decides <b>reading order</b>: left column top to bottom, then the right one, headers and footers set aside.',
+  ch:['+ chars → words → lines → blocks','+ Columns, tables, headings detected','! Rules are heuristics'],e:[E('ext','lay','req','positioned glyphs')],s:{lay:{cpu:.7},ext:{cpu:.2}},m:{stage:'layout analysis'},
+  p:[{at:'lay',dx:60,dy:-150,title:'Recovered page',c:'yellow',lines:['H1  Quarterly Revenue','col 1  ¶ ¶ ¶   col 2  ¶ ¶','table 4 × 6 (ruled)','footer → page number']}]},
+ {k:'problem',t:'Scanned PDFs have no text',short:'OCR',v:'ocr',
+  b:'A scanned contract is just a picture of a page: there are no glyphs to extract. The worker detects this (a page that is one big image with no text), renders it, and runs <b>OCR</b> to recognise characters and their boxes. Those boxes then go through the same layout analysis.\n\nOCR is the slowest and least accurate step: small fonts, skewed scans and handwriting cause errors.',
+  ch:['+ Image-only page → OCR','! Slow; accuracy depends on scan quality'],e:[E('ext','ocr','req','page 3: image only'),E('ocr','lay','req','recognised text + boxes')],s:{ocr:{cpu:.9}},m:{stage:'OCR page 3'}},
+ {k:'technique',t:'Write the .docx',short:'Write',v:'dw',
+  b:'The rebuilt structure is written as WordprocessingML: paragraphs with runs and styles, real tables, images embedded in the package, page size and margins. Then everything is zipped into a .docx and saved to storage.\n\nPages are independent until this step, so long documents are split and parsed <b>in parallel</b>, then joined.',
+  ch:['+ Paragraphs, tables, images → OOXML','+ Pages processed in parallel'],e:[E('lay','dw','req','structure'),E('dw','obj','req','report.docx',{via:[[32,-20]]})],s:{dw:{cpu:.4},lay:{cpu:.3},ocr:{cpu:0}},m:{pg:'24 / 24',stage:'writing'}},
+ {k:'tradeoff',t:'Never perfect',short:'Fidelity',
+  b:'PDF → Word is a guess about what the author meant. Text boxes, multi-column magazines, footnotes, equations and complex tables often come out slightly wrong. Converters choose between two styles:\n\n<b>Flowing</b> output gives editable paragraphs that may not look identical. <b>Exact</b> output positions every line in floating text boxes so it looks the same but is painful to edit.',
+  ch:['+ Flowing: easy to edit','+ Exact: looks identical, hard to edit','! Complex layouts degrade']},
+ {k:'insight',t:'Untrusted files, short lives',short:'Safety',
+  b:'Every upload is an untrusted file parsed by complex code, a classic route for exploits. Workers run in <b>sandboxes</b> (containers with no network, read-only filesystem) with CPU, memory and time limits, and a malformed file just kills its own worker.\n\nUser documents are private: download links are pre-signed and expire, and inputs and outputs are deleted automatically after an hour or so.',
+  ch:['+ Sandboxed, resource-limited workers','+ Expiring download link','+ Auto-delete after ~1 h'],e:[E('st','u','req','done ✓ download link (expires)',{tone:'green'}),E('u','obj','req','GET report.docx',{via:[[-34,-20]],tone:'green'})],s:{w2p:{cpu:-1,tags:[['sandbox · no network','gray']]},ext:{cpu:-1,tags:[['limits · 2 GB · 120 s','gray']]},dw:{cpu:-1},lay:{cpu:-1},ocr:{cpu:-1}},m:{stage:'done',q:'12'}},
+ {k:'recap',t:'Recap',short:'Recap',
+  b:'Word → PDF is rendering: a layout engine turns structure into fixed pages. PDF → Word is reconstruction: extract positioned glyphs, OCR if needed, infer words, blocks, columns, tables and reading order, then write OOXML. Around it sits a standard batch pipeline: direct uploads to storage, a job queue, sandboxed autoscaling workers, and expiring results.',
+  e:[E('u','obj','req','',{via:[[-34,-20]]}),E('api','q','req',''),E('q','w2p','req',''),E('q','ext','req',''),E('ext','lay','req',''),E('lay','dw','req','')],par:1}
+]});
+
 })();
