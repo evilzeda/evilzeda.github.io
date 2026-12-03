@@ -74,6 +74,10 @@ ML.src={
   'tp-profit-methods':[TPG,HMRC,W('Transfer pricing','Transfer_pricing')],
   'tp-documentation':[TPG13,CBC,TPG],
   'pillar-two':[GLOBE,EUMIN,W('Global minimum corporate tax rate','Global_minimum_corporate_tax_rate')],
-  'tp-valuation':[TPG,W('Due diligence','Due_diligence'),W('Minority interest','Minority_interest')]
+  'tp-valuation':[TPG,W('Due diligence','Due_diligence'),W('Minority interest','Minority_interest')],
+  'case-setup':[W('Business unit','Strategic_business_unit'),W('Shared services','Shared_services'),W('Restructuring','Restructuring')],
+  'case-unit-economics':[W('Unit economics','Unit_economics'),W('Contribution margin','Contribution_margin'),CFI('Contribution Margin','accounting/contribution-margin/')],
+  'case-synergies':[W('Synergy','Synergy'),W('Shared services','Shared_services'),W('Severance package','Severance_package'),W('Payback period','Payback_period')],
+  'case-close-or-grow':[W('Deferred income','Deferred_income'),W('J curve','J_curve'),W('Capital expenditure','Capital_expenditure'),W('Payback period','Payback_period')]
 };
 })();
