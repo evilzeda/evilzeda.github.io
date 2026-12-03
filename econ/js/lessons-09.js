@@ -199,4 +199,51 @@ steps:[
  {k:'recap',t:'The safety net',short:'KSSK',
   b:'In a crisis the four institutions coordinate through the <b>KSSK</b>, the Financial System Stability Committee: the Ministry of Finance, Bank Indonesia, OJK and LPS. Most of it was built after 1998 (lesson 7.7): Indonesia entered that crisis with no deposit insurance (a blanket government guarantee was rushed in during January 1998) and no clear crisis plan.'}
 ]});
+/* ======================================================= case study: selling AI data-center loans (news, Nov 2026) */
+const DC={onT:{h:.02,y:.09},bad:{h:.03,y:.10}},dcP=(sc,d)=>E.loanSale(Object.assign({delay:d},DC[sc])).price;
+ML.add({id:'selling-loans',title:'Case Study: Why Banks Sell AI Data-Center Loans at a Discount',min:12,lvl:'Intermediate',
+sub:'November 2026: HSBC, ING and Société Générale tried to sell loans that fund AI data centers, some at 85 cents on the dollar. What a loan sale is, how the price is set, and why a bank would take a loss to get out.',
+keys:'loan sale secondary loan market cents on the dollar par discount project finance construction loan data center AI Oracle Stargate Project Jupiter force majeure HSBC ING Societe Generale SRT significant risk transfer concentration risk originate to distribute private credit BWIC',
+learn:['What happened: three banks, three loan sales','How a project-finance loan gets repaid','What “85 cents on the dollar” means and how it is priced','Why a bank sells at a loss','What it does and does not tell us about the AI boom'],
+cheat:['A bank can <b>sell</b> a loan it made to another investor. The price is quoted in <b>cents per $1 of face value</b>; 100 = <b>par</b>.','<b>Project finance</b>: the loan is repaid only from the project’s own future income (here, rent from the tenant), not from a big company’s balance sheet.','A <b>force majeure</b> notice says delays outside a party’s control may excuse or postpone its obligations, so rent, and loan repayment, may start later.','Price = present value of the cash the buyer <i>expects</i>, discounted at the yield the buyer <i>demands</i>. Delay, default risk and a higher demanded yield all push it down.','Banks sell to cut <b>concentration</b>, free <b>capital</b>, cap the loss and make room for new deals. Fees earned at the start are kept.','Banks called it portfolio management, not a wave of defaults. The better-advanced projects traded above 90.'],
+met:[['px','Price','scale'],['loss','Loss on sale','alert'],['cap','Capital freed','lock']],
+hero:1,
+draw(si,g){
+  if(si===0)return g.table(60,70,[{t:'Bank',w:140,a:'l'},{t:'What it sold / offered',w:260,a:'l'},{t:'Projects',w:270,a:'l'},{t:'Price',w:110}],[
+    {c:['HSBC','≈ $300M slice of an $18B loan','Project Jupiter, New Mexico','mid-80s'],cc:[null,null,null,'red']},
+    {c:['ING','≈ $500M, 12 loans, auction','CyrusOne, Vantage, $25M Jupiter…','weak bids'],cc:[null,null,null,'orange']},
+    {c:['Société Générale','≈ $300M project finance','Lighthouse (WI), Frontier (TX)','over 90'],cc:[null,null,null,'green']}],{rh:52})
+    +g.panel(250,300,'Total offered or sold',['≈ $1.1B across three European banks','out of tens of billions lent to AI campuses'],'yellow',{w:360});
+  if(si===1)return g.box(110,140,150,70,'~20 banks','blue',{hot:1,sub:'$18B loan'})+g.box(380,140,170,70,'Project company','purple',{hot:1,sub:'developer (Blue Owl unit)'})+g.box(650,140,170,70,'Data-center campus','gray',{hot:1,sub:'2.45 GW, being built'})
+    +g.box(650,330,170,70,'Tenant: Oracle','orange',{hot:1,sub:'long lease (Stargate)'})
+    +g.A(185,140,295,140,{c:'blue',l:'lend'})+g.A(465,140,565,140,{c:'purple',l:'build'})+g.A(650,175,650,295,{c:'gray',l:'finished →'})
+    +g.A(565,330,380,175,{c:'orange',l:'rent',curve:-30})+g.A(300,175,150,175,{c:'green',l:'repay',curve:30,ly:20})
+    +g.pill(470,410,'force majeure: “delays beyond our control” → rent may start later','red');
+  if(si===2){const P=g.plot({x:80,y:50,w:500,h:320,xr:[0,3],yr:[75,100],nx:6,ny:5,title:'Price (cents per $1)'});
+    const ln=sc=>U.range(31).map(i=>[i/10,dcP(sc,i/10)]);
+    let o=P.svg+P.line([[0,90],[3,90]],'gray',{cls:'dash thin'})+P.line([[0,85],[3,85]],'gray',{cls:'dash thin'})+P.line(ln('onT'),'green',{w:3})+P.line(ln('bad'),'red',{w:3});
+    o+=P.pts([{x:0,y:dcP('onT',0),c:'green'},{x:2,y:dcP('bad',2),c:'red'}],6)+g.T(P.sx(0)+10,P.sy(dcP('onT',0))-10,'Lighthouse / Frontier: ≈'+dcP('onT',0).toFixed(0),{cls:'b',c:'green'})+g.T(P.sx(2)+10,P.sy(dcP('bad',2))+22,'Jupiter after force majeure: ≈'+dcP('bad',2).toFixed(0),{cls:'b',c:'red'});
+    [75,80,85,90,95,100].forEach(v=>o+=g.T(P.x-6,P.sy(v)+3,v,{a:'end',cls:'m'}));[0,1,2,3].forEach(d=>o+=g.T(P.sx(d),P.y+P.h+14,d+' yr delay',{a:'middle',cls:'m'}));
+    return o+g.panel(610,90,'Toy loan',['3-yr loan, 7.5% coupon','green: 2%/yr failure risk,','  buyers want 9%','red: 3%/yr failure risk,','  buyers want 10%','recovery if it fails: 60%'],'blue',{w:220});}
+  if(si===3)return g.table(110,70,[{t:'HSBC’s $300M slice',w:330,a:'l'},{t:'$ millions',w:140}],[{c:['Face value (what it lent)','300']},{c:['Sold at ~85 cents','255']},{c:['Loss booked on the sale','−45'],cc:[null,'red']},{c:['Capital it no longer has to hold (≈12% × $300M)','≈ 36'],cc:[null,'green'],top:1},{c:['Exposure to Jupiter left','0'],tone:'green',b:1}],{rh:46})
+    +g.panel(110,340,'Why take the hit?',['cap the loss: Jupiter could fall further','free capital and limits for new loans','cut concentration in one tenant / sector','origination fees were already earned'],'yellow',{w:400})+g.panel(560,340,'Who buys?',['private credit funds','insurers, asset managers','at a yield high enough for the risk'],'purple',{w:300});
+  return [['Not a crisis (yet)','green',['buyers did show up','advanced projects > 90','banks: “risk management”']],['A price signal','orange',['private loans have no daily price','each sale reveals one','others must re-mark similar loans']],['Risk moves, not vanishes','red',['from banks to private credit','less regulated, less visible','same tenants, same projects']]].map(([t,c,ls],i)=>g.box(160+i*270,130,230,60,t,c,{hot:1})+ls.map((l,j)=>g.T(160+i*270,195+j*22,l,{a:'middle',cls:'m'})).join('')).join('')
+    +g.panel(170,300,'Links in this course',['9.4 credit risk · 9.5 capital · 9.6 liquidity','11.4 bank net worth & fire sales · 11.3 credit spreads','7.9 the crisis pattern: credit boom → losses → retreat'],'blue',{w:520});
+},
+steps:[
+ {k:'history',t:'What happened',short:'The news',m:{px:'mid-80s to 90+'},
+  b:'In late 2025 about 20 banks lent <b>$18 billion</b> to build <b>Project Jupiter</b>, a 2.45-gigawatt AI data-center campus in Doña Ana County, New Mexico, tied to Oracle and the Stargate build-out for OpenAI. In 2026 it ran into permit delays (air and gas-pipeline permits) and local opposition, and in September Oracle sent the developer a <b>force majeure</b> notice. In November, <b>HSBC</b> sold a ~$300M slice at prices in the mid-80s, <b>ING</b> put ~$500M of data-center loans up for auction, and <b>Société Générale</b> offered ~$300M tied to two other Oracle campuses, at over 90.',
+  ch:['ING’s auction drew weak bids; it switched to selling loans one by one']},
+ {k:'setup',t:'How the loan gets repaid',short:'Project finance',
+  b:'This is <b>project finance</b>. The banks lend to a company set up just to build the campus. There is no big balance sheet behind it, only the future <b>rent</b> from the tenant once the buildings are finished and powered. The loan is repaid from that rent (or refinanced once the campus is up and running). So anything that delays completion (power connections, permits) delays the money that repays the banks. A force majeure notice says the tenant may not be bound by its timetable if the delay was beyond its control.'},
+ {k:'math',t:'What “85 cents” means',short:'Pricing',m:{px:`≈${dcP('bad',2).toFixed(0)} vs ≈${dcP('onT',0).toFixed(0)}`},
+  b:`A loan with $100 of face value is worth the <b>present value</b> of the cash a buyer expects to get, discounted at the yield the buyer demands (lessons 2.7, 3.5). Three things lower the price: the money arrives <b>later</b> (delay), it is <b>less certain</b> (failure risk), and buyers ask for a <b>higher yield</b> for an asset that is hard to judge. In the toy model, a project on schedule prices at about <b>${dcP('onT',0).toFixed(0)}</b>; the same loan with two years of delay and a bit more risk drops to about <b>${dcP('bad',2).toFixed(0)}</b>. That is roughly the gap between SocGen’s loans and Jupiter.`,
+  tip:['Try it','Open the Lab tab “Sell the loan?” and move the delay, risk and yield sliders.']},
+ {k:'tradeoff',t:'Why sell at a loss?',short:'Sell or hold',m:{loss:'≈ $45M',cap:'≈ $36M'},
+  b:'Selling $300M at 85 locks in a loss of about <b>$45M</b>. Why do it? Holding the loan ties up capital (lesson 9.5): roughly 12 cents of equity per dollar, about $36M here, which can back new loans instead. Banks also have internal <b>limits</b> on how much they lend to one tenant or one industry, and the AI build-out pushed many to those limits. Selling also <b>caps the loss</b> if the project slips further, and the fees for arranging the loan were earned at the start. The buyers are mostly private credit funds, insurers and asset managers, who take the risk at a higher yield.',
+  ch:['+ Loss known today; capital freed','- Gives up the upside if the project ends up fine']},
+ {k:'insight',t:'What it tells us',short:'Signal',
+  b:'Banks described these sales as risk management, not a wave of defaults, and loans on the more advanced campuses still traded above 90. But they matter in three ways. Private loans have no daily market price, so each sale <b>reveals one</b>, and holders of similar loans may have to mark them down (lesson 11.4 on how falling prices hit bank capital). The risk is <b>not gone</b>: it moves from regulated banks to less visible private credit. And the pattern (fast credit growth into one hot sector, then lenders pulling back) is the early part of the cycle described in lesson 7.9. Whether it ends there depends on whether the campuses get built and rented.'}
+]});
+
 })();

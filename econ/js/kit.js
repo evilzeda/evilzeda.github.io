@@ -193,7 +193,91 @@ function bankStep(b,p,shock){
 }
 function bankRatios(b){const A=b.R+b.S+b.L+b.O,rwa=b.L+b.O;return {A,rwa,cet1:b.K/rwa,lev:b.K/A,ldr:b.L/b.D,liq:(b.R+b.S)/(b.D*.15+b.B),nim:b.nii/A,roe:b.np/Math.max(1e-9,b.K),roa:b.np/A}}
 
-ML.EC={F,NUSA,forces,machine,cbStep,cbInit,cbRun,taylor,delev,MIX,loan,bond,banks,perp,bankInit,bankStep,bankRatios,BK0};
+/* ------------------------------------------------------------------ 7. financial frictions & heterogeneous agents (toy versions of the research models)
+   accel(): a BGG-style financial accelerator in deviations from steady state (quarterly).
+     premium = −ν × (net worth − value of capital); investment responds to asset price minus premium;
+     net worth moves with asset prices × leverage. ν = 0 switches the accelerator off. */
+function accel(o){
+  o=Object.assign({n:20,nu:.1,shock:'rate',size:1,lev:2,rho:.85,cp:0},o||{});
+  if(o.nu==null)o.nu=.1;const nu=o.nu*(1-o.cp);let n=0,q=0,y=0;const out=[];
+  for(let t=0;t<o.n;t++){
+    const rr=o.shock==='rate'?-.25*o.size*Math.pow(.6,t):0;     // policy rate change (pp), fades out
+    const hit=o.shock==='networth'&&t===0?-2*o.size:0;           // direct hit to borrowers' net worth (%)
+    const A=1.6*(-rr),B=o.rho*n+hit,qPrev=q;
+    n=(B-o.lev*qPrev+(o.lev+.1)*A)/(1-(o.lev+.1)*2*nu);           // net worth: capital gains × leverage, plus returns; persists
+    q=A+2*nu*n;                                                   // asset price: higher when the premium is lower
+    const prem=-nu*n;                                             // external finance premium (pp)
+    const inv=2.2*q;
+    y=.55*y+.25*inv+.3*(-rr);
+    out.push({t,rr,q,n,prem,inv,y});
+  }
+  return out;
+}
+/* bankSpiral(): Gertler–Kiyotaki style. Banks can lend at most φ × net worth. A loss cuts net worth;
+   banks must shrink assets; fire sales lower asset prices, which cuts net worth again. Credit policy = the
+   central bank lends directly, taking a share of the assets off banks' balance sheets. */
+function bankSpiral(o){
+  o=Object.assign({phi:10,loss:.02,impact:.12,cp:0,rounds:8},o||{});
+  let N=1,A=o.phi,price=1,cb=0;const rows=[{r:0,N,A,price,credit:A,spread:.02}];
+  N-=o.loss*A; // initial loss
+  for(let r=1;r<=o.rounds;r++){
+    const sell=Math.max(0,A-o.phi*Math.max(N,0));if(sell<1e-4){rows.push({...rows[rows.length-1],r});continue}
+    const dp=-o.impact*sell/o.phi*(1-o.cp);                       // the central bank buys a share cp of what is sold
+    cb+=sell*o.cp;price*=1+dp;N+=(A-sell)*dp;A=Math.max(0,A-sell)*(1+dp);
+    rows.push({r,N:Math.max(N,0),A,price,credit:A+cb,spread:.02+Math.max(0,1-N)*.05*(1-o.cp*.6)});
+    if(N<=0)break;
+  }
+  return rows;
+}
+/* households(): a buffer-stock economy (Bewley/Aiyagari spirit). Income has persistent and temporary shocks;
+   households can’t borrow; each follows a buffer-stock rule. Returns the wealth distribution and MPCs. */
+function households(o){
+  o=Object.assign({n:600,T:120,seed:11,r:.02,target:2.5,mpcOut:.08,limit:0},o||{});
+  const R=U.rng(o.seed),g=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+  const hh=[];for(let i=0;i<o.n;i++)hh.push({p:Math.exp(.6*g()),a:R()*3});
+  const mpc=(cash,p)=>{const x=cash/p;return x<=1.05?1:Math.min(1,o.mpcOut+.9*Math.exp(-(x-1)/(o.target*.35)))};
+  for(let t=0;t<o.T;t++)hh.forEach(h=>{h.p=Math.exp(.97*Math.log(h.p)+.18*g());const y=h.p*Math.exp(.25*g()-.03)*(R()<.04?.3:1);
+    const cash=h.a*(1+o.r)+y;const c=Math.min(cash-o.limit,h.p+(cash-h.p*(1+o.target*.4))*.18+(cash<h.p*1.05?cash:0)*0);
+    const cc=Math.max(Math.min(cash,c),.3*h.p>cash?cash:Math.min(cash,Math.max(c,.6*h.p)));h.a=Math.max(0,cash-cc);h.cash=cash;h.y=y;h.m=mpc(cash,h.p)});
+  const inc=hh.map(h=>h.p),meanInc=inc.reduce((a,b)=>a+b,0)/o.n;
+  hh.forEach(h=>{h.w=h.a/meanInc});
+  const htm=hh.filter(h=>h.a<.25*h.p).length/o.n;
+  const sorted=hh.slice().sort((a,b)=>a.w-b.w),tot=sorted.reduce((s,h)=>s+h.w,0);
+  const share=q=>sorted.slice(Math.floor(o.n*(1-q))).reduce((s,h)=>s+h.w,0)/tot;
+  const avgMPC=hh.reduce((s,h)=>s+h.m,0)/o.n;
+  return {hh,htm,top10:share(.1),bottom50:sorted.slice(0,o.n/2).reduce((s,h)=>s+h.w,0)/tot,avgMPC,meanInc};
+}
+/* stimulus spending: who gets the money matters */
+function stimulus(H,target){const sel=target==='poor'?H.hh.slice().sort((a,b)=>a.w-b.w).slice(0,H.hh.length/2):target==='rich'?H.hh.slice().sort((a,b)=>b.w-a.w).slice(0,H.hh.length/2):H.hh;return sel.reduce((s,h)=>s+h.m,0)/sel.length}
+/* tank(): two-agent multiplier. A share λ are hand-to-mouth (spend all current income). Spending of $1 of
+   government purchases → total output, with a simple Keynesian round-by-round loop. */
+function tank(lam,o){o=Object.assign({mpcS:.05,mpcH:.9},o||{});const m=lam*o.mpcH+(1-lam)*o.mpcS;return {m,mult:1/(1-m)}}
+/* granular(): N firms with sizes either equal or Zipf (power law, like real economies); each has independent
+   10% shocks. Returns aggregate growth volatility. */
+function granular(o){o=Object.assign({N:1000,zipf:true,sd:.1,T:60,seed:3},o||{});const R=U.rng(o.seed),g=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+  const S=U.range(o.N).map(i=>o.zipf?1/(i+1):1),tot=S.reduce((a,b)=>a+b,0),w=S.map(s=>s/tot);
+  const series=[];for(let t=0;t<o.T;t++){let gr=0;for(let i=0;i<o.N;i++)gr+=w[i]*o.sd*g();series.push(gr)}
+  const sdAgg=Math.sqrt(series.reduce((s,x)=>s+x*x,0)/o.T),top10=w.slice(0,10).reduce((a,b)=>a+b,0),herf=Math.sqrt(w.reduce((s,x)=>s+x*x,0));
+  return {series,sdAgg,top10,theory:o.sd*herf};
+}
+/* reversal(): bank net worth response to a policy-rate cut, from capital gains on bonds vs lower margins on
+   deposits (banks can’t push deposit rates below zero). Lending moves with net worth. */
+function reversal(rate,o){o=Object.assign({start:.03,dur:4,bonds:.25,dep:.8,zlbDep:0,spread:.02},o||{});
+  const cut=o.start-rate,gain=o.bonds*o.dur*cut;                       // bond capital gain (share of assets)
+  const depRateOld=Math.max(o.zlbDep,o.start-o.spread),depRateNew=Math.max(o.zlbDep,rate-o.spread);
+  const marginLoss=o.dep*((o.start-rate)-(depRateOld-depRateNew))*o.dur*.9; // deposits can’t reprice below 0 → margin squeezed
+  const dNW=(gain-marginLoss)*10;                                        // % change in net worth (10× leverage)
+  const demand=cut*12;                                                    // % more loan demand from cheaper credit
+  return {gain,marginLoss,dNW,lending:cut*8+dNW*2.5}}
+
+
+/* 8 · selling a project-finance loan: price = PV of expected cash flows at the buyer's required yield */
+function loanSale(o){o=Object.assign({c:.075,T:3,delay:0,h:.01,rec:.6,y:.075},o||{});
+  const M=o.T+o.delay;let p=0,S=1,el=0;
+  for(let t=1;t<=Math.ceil(M);t++){const fr=Math.min(1,M-(t-1)),Sn=S*Math.pow(1-o.h,fr),d=Math.pow(1+o.y,-Math.min(t,M));
+    p+=(Sn*o.c*fr+(S-Sn)*o.rec)*d;el+=(S-Sn)*(1-o.rec);S=Sn;}
+  p+=S*Math.pow(1+o.y,-M);return {price:p*100,M,pdCum:1-S,el};}
+ML.EC={F,NUSA,forces,machine,cbStep,cbInit,cbRun,taylor,delev,MIX,loan,bond,banks,perp,bankInit,bankStep,bankRatios,BK0,accel,bankSpiral,households,stimulus,tank,granular,reversal,loanSale};
 
 /* ------------------------------------------------------------------ SVG helpers */
 const f1=v=>(+v).toFixed(1),esc=g.esc;
