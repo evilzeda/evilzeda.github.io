@@ -79,5 +79,12 @@ ML.src={
   'case-unit-economics':[W('Unit economics','Unit_economics'),W('Contribution margin','Contribution_margin'),CFI('Contribution Margin','accounting/contribution-margin/')],
   'case-synergies':[W('Synergy','Synergy'),W('Shared services','Shared_services'),W('Severance package','Severance_package'),W('Payback period','Payback_period')],
   'case-close-or-grow':[W('Deferred income','Deferred_income'),W('J curve','J_curve'),W('Capital expenditure','Capital_expenditure'),W('Payback period','Payback_period')]
+  ,'collateral':[W('Collateral (finance)','Collateral_(finance)'),W('Secured loan','Secured_loan'),W('Negative pledge','Negative_pledge'),W('Loss given default','Loss_given_default')],
+  'borrowing-base':[W('Asset-based lending','Asset-based_lending'),W('Loan-to-value ratio','Loan-to-value_ratio'),W('Haircut (finance)','Haircut_(finance)')],
+  'loan-structures':[W('Term loan','Term_loan'),W('Revolving credit','Revolving_credit'),W('Bullet loan','Bullet_loan'),W('Syndicated loan','Syndicated_loan')],
+  'loan-amortization':[W('Amortization calculator (annuity formula)','Amortization_calculator'),W('Debt service coverage ratio','Debt_service_coverage_ratio'),W('Project finance','Project_finance')],
+  'debt-vs-equity':[W('Pecking order theory','Pecking_order_theory'),W('Capital structure','Capital_structure'),W('Leverage (finance)','Leverage_(finance)')],
+  'secured-recovery':[W('Recovery rate','Recovery_rate'),W('Absolute priority rule','Absolute_priority_rule'),W('Acceleration clause','Acceleration_clause'),W('Bankruptcy','Bankruptcy')],
+  'debt-capacity':[W('Debt service coverage ratio','Debt_service_coverage_ratio'),W('Leverage (finance)','Leverage_(finance)'),W('Credit rating','Credit_rating')]
 };
 })();
