@@ -86,5 +86,13 @@ ML.src={
   'debt-vs-equity':[W('Pecking order theory','Pecking_order_theory'),W('Capital structure','Capital_structure'),W('Leverage (finance)','Leverage_(finance)')],
   'secured-recovery':[W('Recovery rate','Recovery_rate'),W('Absolute priority rule','Absolute_priority_rule'),W('Acceleration clause','Acceleration_clause'),W('Bankruptcy','Bankruptcy')],
   'debt-capacity':[W('Debt service coverage ratio','Debt_service_coverage_ratio'),W('Leverage (finance)','Leverage_(finance)'),W('Credit rating','Credit_rating')]
+  ,'ins-model':[W('Insurance','Insurance'),W('Property insurance','Property_insurance'),W('Business interruption insurance','Business_interruption_insurance')],
+  'ins-pricing':[W('Law of large numbers','Law_of_large_numbers'),W('Actuarial science','Actuarial_science'),W('Adverse selection','Adverse_selection'),W('Moral hazard','Moral_hazard')],
+  'combined-ratio':[W('Combined ratio','Combined_ratio'),W('Loss ratio','Loss_ratio'),W('Underwriting','Underwriting')],
+  'ins-float':[['Berkshire Hathaway shareholder letters (insurance float)','https://www.berkshirehathaway.com/letters/letters.html','Warren Buffett · primary source'],W('Asset and liability management','Asset_and_liability_management')],
+  'ins-reserves':[W('Chain-ladder method','Chain-ladder_method'),W('Incurred but not reported','Incurred_but_not_reported'),W('Loss reserving','Loss_reserving')],
+  'reinsurance':[W('Reinsurance','Reinsurance'),W('Catastrophe bond','Catastrophe_bond'),W('Excess of loss','Excess_of_loss')],
+  'ins-capital':[W('Solvency II Directive 2009','Solvency_II_Directive_2009'),W('Risk-based capital','Risk-based_capital'),W('Solvency ratio','Solvency_ratio')],
+  'ins-valuation':[W('P/B ratio','P/B_ratio'),W('Embedded value','Embedded_value'),DAMV]
 };
 })();

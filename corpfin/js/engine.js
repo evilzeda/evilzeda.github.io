@@ -14,7 +14,8 @@ const MODULES = [
   {id:'toolkit',num:'06',title:'Valuation Toolkit',c:'pink',lessons:['npv','capital-budgeting','ddm','levered-dcf','residual-income','apv','sotp','asset-based','revenue-multiples','real-options','choosing-method']},
   {id:'transfer',num:'07',title:'Transfer Pricing',c:'red',lessons:['transfer-pricing','internal-tp','tp-tax','arms-length','tp-traditional','tp-profit-methods','tp-documentation','pillar-two','tp-valuation']},
   {id:'cases',num:'08',title:'Case Study: Restructuring',c:'yellow',lessons:['case-setup','case-unit-economics','case-synergies','case-close-or-grow']},
-  {id:'debt',num:'09',title:'Debt Financing & Collateral',c:'gray',lessons:['collateral','borrowing-base','loan-structures','loan-amortization','debt-vs-equity','secured-recovery','debt-capacity']}
+  {id:'debt',num:'09',title:'Debt Financing & Collateral',c:'gray',lessons:['collateral','borrowing-base','loan-structures','loan-amortization','debt-vs-equity','secured-recovery','debt-capacity']},
+  {id:'insurance',num:'10',title:'Case Study: Insurance',c:'blue',lessons:['ins-model','ins-pricing','combined-ratio','ins-float','ins-reserves','reinsurance','ins-capital','ins-valuation']}
 ];
 const KINDS = {setup:['Setup','gray'],problem:['Problem','red'],solution:['Solution','green'],technique:['Technique','blue'],tradeoff:['Trade-off','yellow'],insight:['Insight','purple'],recap:['Recap','brown'],math:['Math','pink'],deal:['Deal','orange']};
 const LESSONS = {};

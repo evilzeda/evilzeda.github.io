@@ -2,14 +2,15 @@
    #/lab/mm       Make a market: quote KOPI, earn the spread, survive inventory and informed traders
    #/lab/options  Option payoff builder: combine calls, puts and stock; see payoff, value today and the Greeks
    #/lab/amm      AMM vs order book: price impact of the same trade on x·y=k and on a limit order book
-   #/lab/lmsr     Run a prediction market: an LMSR market maker, its prices and its worst-case loss */
+   #/lab/lmsr     Run a prediction market: an LMSR market maker, its prices and its worst-case loss
+   #/lab/exec     Execute a big order: slice 600k KOPI over the day and see impact vs risk */
 (function(){'use strict';
 const g=ML.g,U=ML.U,E=ML.MK,F=E.F,icon=ML.icon,esc=ML.esc;
 const $=(s,r=document)=>r.querySelector(s);
 let timer=null;
 ML.labStop=()=>{if(timer){clearInterval(timer);timer=null}};
 
-const TABS=[['mm','scale','Make a market'],['options','layers','Option payoff builder'],['amm','db','AMM vs order book'],['lmsr','target','Run a prediction market']];
+const TABS=[['mm','scale','Make a market'],['options','layers','Option payoff builder'],['amm','db','AMM vs order book'],['lmsr','target','Run a prediction market'],['exec','brief','Execute a big order']];
 const svg=inner=>`<svg viewBox="0 0 ${g.VW} ${g.VH}" preserveAspectRatio="xMidYMid meet"><defs><pattern id="dotl" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" style="fill:var(--grid)"/></pattern></defs><rect x="0" y="0" width="${g.VW}" height="${g.VH}" fill="url(#dotl)"/><g class="sx">${inner}</g></svg>`;
 const slider=(id,label,min,max,step,val,help,fmt)=>`<div class="sl"><label for="${id}">${esc(label)}<b id="${id}V">${fmt?fmt(val):val}</b></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}">${help?`<small>${help}</small>`:''}</div>`;
 const bind=(id,fmt,fn)=>{const el=$('#'+id);el.oninput=e=>{const v=+e.target.value;$('#'+id+'V').textContent=fmt?fmt(v):v;fn(v)}};
@@ -21,7 +22,7 @@ ML.lab=function(el,tab){
     <p class="sub">The same small models the lessons use, but now you set the prices. Nothing here is a forecast or trading advice: these are toy markets that behave the way the lessons describe, so you can feel the trade-offs.</p>
     <div class="lab-tabs">${TABS.map(([id,ic,l])=>`<a href="#/lab/${id}" class="${id===tab?'on':''}">${icon(ic,14)}${l}</a>`).join('')}</div></section>
     <div class="lab-grid"><section class="card lab-stage" id="labStage"></section><section class="card lab-ctl" id="labCtl"></section></div>`;
-  ({mm:mmLab,options:optLab,amm:ammLab,lmsr:lmsrLab})[tab]($('#labStage'),$('#labCtl'));
+  ({mm:mmLab,options:optLab,amm:ammLab,lmsr:lmsrLab,exec:execLab})[tab]($('#labStage'),$('#labCtl'));
 };
 
 /* ================================================================== 1. make a market */
@@ -174,5 +175,41 @@ function lmsrLab(st,ctl){
   $('#lNews').onclick=()=>{for(let k=0;k<4;k++)trade(0,15)};$('#lReset').onclick=reset;
   bind('lB',v=>v,v=>{b=v;reset()});
   reset();
+}
+
+/* ================================================================== 5. execute a big order */
+function execLab(st,ctl){
+  let X=600000,N=13,k=0,seed=1,runs=null;
+  const sched=()=>k<0?Array(N).fill(0).map((_,i)=>i===0?X:0):E.acSchedule(X,N,k);
+  function draw(){
+    const sl=sched(),one=E.execSim(sl,{seed,sig:.8/Math.sqrt(N)});
+    const vals=one.path.map(p=>p.S).concat(one.path.filter(p=>p.fill).map(p=>p.fill),[40]),lo=Math.floor(Math.min(...vals)*2-.5)/2,hi=Math.ceil(Math.max(...vals)*2+.5)/2;const P1=g.plot({x:70,y:40,w:440,h:200,xr:[0,N],yr:[lo,hi],nx:N>13?13:N,ny:3,title:`One simulated day (seed ${seed}): KOPI price and your fills`});
+    let o=P1.svg+P1.line([[0,40],[N,40]],'gray',{cls:'dash thin'})+P1.clip(P1.line(one.path.map(p=>[p.k,p.S]),'blue',{w:2.4}));
+    one.path.filter(p=>p.fill).forEach(p=>o+=g.C(P1.sx(p.k-.5),P1.sy(p.fill),Math.max(3,Math.min(9,Math.sqrt(p.n)/30)),'orange'));
+    o+=g.yt(P1,[lo,40,hi],v=>'$'+v.toFixed(1))+g.pill(P1.x+P1.w-70,P1.y+16,'avg $'+one.avg.toFixed(3),'orange');
+    o+=g.T(70,280,'Slice sizes',{cls:'b'})+g.bars(70,290,440,130,sl,{c:k<0?'red':k>1.5?'orange':'blue',fmt:false,gap:N>20?1:4,max:Math.max(...sl)});
+    if(runs){
+      const bins=U.range(16).map(i=>runs.filter(c=>c>=-.04+i*.005&&c<-.035+i*.005).length),mx=Math.max(...bins,1);
+      const P2=g.plot({x:560,y:40,w:260,h:200,xr:[-.04,.04],yr:[0,mx*1.15],nx:4,ny:1,xl:'cost vs $40 decision price',title:'200 simulated days'});
+      o+=P2.svg+bins.map((b,i)=>g.R(P2.sx(-.04+i*.005)+1,P2.sy(b),P2.sx(.005)-P2.sx(0)-2,P2.sy(0)-P2.sy(b),{fill:'var(--orange-bg)',stroke:'var(--edge)',sw:1})).join('')+g.xt(P2,[-.04,0,.04],v=>F.p(v,0));
+      const m=runs.reduce((a,b)=>a+b,0)/runs.length,sd=Math.sqrt(runs.reduce((a,b)=>a+(b-m)**2,0)/runs.length);
+      o+=g.table(560,290,[{t:'Over 200 days',w:150,a:'l'},{t:'',w:110}],[{c:['expected cost',(m*1e4).toFixed(1)+' bp']},{c:['risk (1σ)',(sd*1e4).toFixed(0)+' bp']},{c:['worst 5%',(runs.slice().sort((a,b)=>a-b)[189]*1e4).toFixed(0)+' bp'],tone:'red'},{c:['in dollars (avg)',F.d(m*X*40,0)],b:1}],{rh:28});
+    }else o+=g.panel(560,60,'Run 200 days',['press “Simulate 200 days”','to see the cost distribution','for this schedule'],'yellow',{w:250});
+    st.innerHTML=svg(o);
+    $('#kpi').innerHTML=`<div><small>Order</small><b>${F.n(X)} sh</b></div><div><small>% of daily volume</small><b>${F.p(X/6e6,0)}</b></div><div><small>This day’s cost</small><b>${((one.avg/40-1)*1e4).toFixed(1)} bp</b></div><div><small>Square-root estimate</small><b>${(E.sqrtImpact(X,6e6,.02)*1e4).toFixed(0)} bp peak</b></div>`;
+  }
+  function sim(){runs=[];const sl=sched();for(let s2=1;s2<=200;s2++)runs.push(E.execSim(sl,{seed:s2*7,sig:.8/Math.sqrt(N)}).cost/X/40);draw()}
+  ctl.innerHTML=`<h3>${icon('brief',15)} Execute a big order</h3><p>Buy KOPI from a $40 decision price over one trading day. Each slice pays temporary impact (bigger slices, worse fills) and pushes the price up permanently; meanwhile KOPI drifts randomly.</p>
+    ${slider('eX','Order size',100000,2000000,50000,X,'Shares to buy. KOPI trades about 6M a day.',v=>F.n(v))}
+    ${slider('eN','Slices',2,26,1,N,'How many child orders across the day.',v=>v)}
+    ${slider('eK','Urgency κ',0,4,.25,k,'0 = TWAP (even slices). Higher = front-loaded: less risk, more impact.',v=>v)}
+    <div class="lab-btns"><button class="btn" id="eOne">All at once</button><button class="btn" id="eTw">TWAP</button><button class="btn" id="eFr">Front-loaded</button></div>
+    <div class="lab-btns"><button class="btn pri" id="eSim">${icon('play',13)}Simulate 200 days</button><button class="btn" id="eNew">${icon('dice',13)}New day</button></div>
+    <div class="lab-kpis" id="kpi"></div>
+    <p><b>Try:</b> compare “All at once” with TWAP: lower risk, much higher cost. Then find the urgency where the worst 5% stops improving.</p>`;
+  const set=(kk)=>{k=kk;if(kk>=0){$('#eK').value=kk;$('#eKV').textContent=kk}runs=null;draw()};
+  bind('eX',v=>F.n(v),v=>{X=v;runs=null;draw()});bind('eN',v=>v,v=>{N=v;runs=null;draw()});bind('eK',v=>v,v=>set(v));
+  $('#eOne').onclick=()=>set(-1);$('#eTw').onclick=()=>set(0);$('#eFr').onclick=()=>set(3);$('#eSim').onclick=sim;$('#eNew').onclick=()=>{seed++;draw()};
+  draw();
 }
 })();

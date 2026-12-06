@@ -47,6 +47,13 @@ ML.src={
  'wisdom-crowd':[W('Wisdom of the crowd','Wisdom_of_the_crowd'),['Vox Populi (1907)','https://www.nature.com/articles/075450a0','Francis Galton · Nature'],W('The Use of Knowledge in Society (Hayek, 1945)','The_Use_of_Knowledge_in_Society'),W('Efficient-market hypothesis','Efficient-market_hypothesis')],
  'clob-lmsr':[HAN,W('Scoring rule','Scoring_rule'),W('Order book','Order_book'),WZ],
  'oracle':[W('Blockchain oracle','Blockchain_oracle'),W('Smart contract','Smart_contract'),W('Prediction market','Prediction_market')],
+ 'liquidity-vacuum':[['Findings Regarding the Market Events of May 6, 2010','https://www.sec.gov/news/studies/2010/marketevents-report.pdf','SEC & CFTC staff report'],W('2010 flash crash','2010_flash_crash'),W('Trading curb (circuit breakers, LULD)','Trading_curb'),W('Market liquidity','Market_liquidity')],
+ 'sqrt-impact':[W('Market impact','Market_impact'),['The Square-Root Impact Law Also Holds for Option Markets (2016)','https://arxiv.org/abs/1602.03043','Tóth et al. · arXiv'],I('Slippage','s/slippage.asp')],
+ 'temp-perm-impact':[W('Market impact','Market_impact'),['Optimal Execution of Portfolio Transactions (2000)','https://doi.org/10.21314/JOR.2001.041','Almgren & Chriss · Journal of Risk'],W('Market liquidity: resiliency','Market_liquidity')],
+ 'kyle-lambda':[KY,W('Market microstructure','Market_microstructure'),['Illiquidity and stock returns (2002)','https://doi.org/10.1016/S1386-4181(01)00024-6','Yakov Amihud · Journal of Financial Markets'],GM],
+ 'order-flow-imbalance':[['The Price Impact of Order Book Events (2014)','https://arxiv.org/abs/1011.6402','Cont, Kukanov & Stoikov · arXiv / Journal of Financial Econometrics'],W('Order book','Order_book'),W('High-frequency trading','High-frequency_trading')],
+ 'execution-algos':[['Optimal Execution of Portfolio Transactions (2000)','https://doi.org/10.21314/JOR.2001.041','Almgren & Chriss · Journal of Risk'],W('Volume-weighted average price','Volume-weighted_average_price'),W('Time-weighted average price','Time-weighted_average_price'),W('Implementation shortfall','Implementation_shortfall')],
+ 'hidden-liquidity':[W('Iceberg orders (Dark pool article)','Iceberg_order'),W('Spoofing (finance)','Spoofing_(finance)'),W('Navinder Singh Sarao','Navinder_Singh_Sarao'),W('Layering (finance)','Layering_(finance)')],
  'event-arb':[W('Arbitrage','Arbitrage'),W('Binary option (digital option)','Binary_option'),W('Risk-neutral measure','Risk-neutral_measure'),WZ]
 };
 })();

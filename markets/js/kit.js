@@ -84,7 +84,17 @@ function squeeze(o){o=Object.assign({S0:20,days:20,flow:.012,impact:5e-7,oi:[[25
     const dS=S*o.flow+(o.hedge&&d?buy*o.impact*S:0);prevH=H;S=Math.max(1,S+dS)}
   return out}
 
-ML.MK={F,KOPI,path,book,walk,N,bs,greeks,iv,payoff,legsValue,smile,fwd,bondPx,dur,cvx,ns,CURVES,TENORS,amm,funding,lmsrC,lmsrP,lmsrBuy,squeeze};
+
+/* ------------------------------------------------------------------ 8. liquidity & market impact
+   sqrtImpact: the empirical square-root law, impact ≈ Y · σ_daily · √(Q / V)
+   acSchedule: Almgren-Chriss optimal holdings x_j = X·sinh(κ(T−t_j))/sinh(κT); κ→0 gives TWAP
+   execSim: buy X shares in N slices; permanent impact γ per share, temporary impact η per share in the slice */
+const sqrtImpact=(Q,V,sig,Y=.7)=>Y*sig*Math.sqrt(Q/V);
+function acSchedule(X,N,k){const xs=[];for(let j=0;j<=N;j++)xs.push(k<1e-4?X*(1-j/N):X*Math.sinh(k*(N-j)/N)/Math.sinh(k));return xs.map((x,j)=>j?xs[j-1]-x:0).slice(1)}
+function execSim(sl,o){o=Object.assign({S0:40,sig:.222,gam:2e-7,eta:1e-6,seed:1},o||{});const r=U.rng(o.seed);let S=o.S0,cost=0,q=0;const path=[{k:0,S,fill:null}];
+  sl.forEach((n,k)=>{const fill=S+o.eta*n;cost+=n*(fill-o.S0);q+=n;S+=o.gam*n+o.sig*U.gauss(r);path.push({k:k+1,S,fill:n?fill:null,n})});
+  return {cost,avg:o.S0+cost/q,path}}
+ML.MK={F,sqrtImpact,acSchedule,execSim,KOPI,path,book,walk,N,bs,greeks,iv,payoff,legsValue,smile,fwd,bondPx,dur,cvx,ns,CURVES,TENORS,amm,funding,lmsrC,lmsrP,lmsrBuy,squeeze};
 
 const f1=v=>(+v).toFixed(1),esc=g.esc;
 /* table: cols [{t,w,a}], rows [{c:[cells],b,hi,tone,sep,dim,top,cc}] */
