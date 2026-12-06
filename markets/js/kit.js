@@ -143,7 +143,7 @@ g.timeline=function(x,y,w,items,o={}){
     s+=`<circle cx="${f1(X)}" cy="${y}" r="${on?11:8}" style="fill:${on?'var(--yellow-bg)':dn?`var(--${o.c||'green'}-bg)`:'var(--bg)'};stroke:var(--edge);stroke-width:${on?2.2:1.4}"/>`;
     s+=`<text x="${f1(X)}" y="${y+3.5}" text-anchor="middle" style="font:700 9.5px var(--font);fill:var(--ink)">${i+1}</text>`;
     const ls=String(l).split('\n');ls.forEach((ln,j)=>{s+=`<text x="${f1(X)}" y="${f1(y+28+j*13)}" text-anchor="middle" style="font:${on?800:600} 11px var(--font);fill:var(--ink)">${esc(ln)}</text>`});
-    if(sub)s+=`<text x="${f1(X)}" y="${f1(y+28+ls.length*13)}" text-anchor="middle" style="font:500 10px var(--font);fill:var(--mute)">${esc(sub)}</text>`});
+    if(sub)String(sub).split('\n').forEach((sl,k)=>{s+=`<text x="${f1(X)}" y="${f1(y+28+ls.length*13+k*12)}" text-anchor="middle" style="font:500 10px var(--font);fill:var(--mute)">${esc(sl)}</text>`})});
   return s+'</g>';
 };
 /* multi-series line chart in a plot frame: series [{pts:[[x,y]],c,l,w,dash}] */
