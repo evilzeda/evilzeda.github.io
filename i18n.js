@@ -48,6 +48,10 @@ const translations = {
     work_3_desc: "Statistical modeling.",
     work_4_title: "Visualization",
     work_4_desc: "Dashboard creation.",
+    work_de_title: "End-to-End Data Engineering",
+    work_de_desc: "From raw sources to trusted tables: automated scraping and ingestion, cleansing and validation, and modeled warehouse layers ready for reporting.",
+    work_ds_title: "End-to-End Data Science & Analysis",
+    work_ds_desc: "From business questions to decisions: exploratory analysis, statistical modeling and machine learning, delivered as clear dashboards and visual stories.",
     contact_heading: "Contact <span>Me</span>",
     contact_btn: "Send Message",
 
@@ -141,6 +145,10 @@ const translations = {
     work_3_desc: "Pemodelan statistik.",
     work_4_title: "Visualisasi",
     work_4_desc: "Pembuatan dashboard.",
+    work_de_title: "Data Engineering End-to-End",
+    work_de_desc: "Dari sumber data mentah hingga tabel yang tepercaya: scraping dan ingestion otomatis, pembersihan dan validasi, serta lapisan gudang data yang siap untuk pelaporan.",
+    work_ds_title: "Data Science & Analisis End-to-End",
+    work_ds_desc: "Dari pertanyaan bisnis hingga keputusan: analisis eksploratif, pemodelan statistik dan machine learning, disajikan sebagai dashboard dan cerita visual yang jelas.",
     contact_heading: "Kontak <span>Saya</span>",
     contact_btn: "Kirim Pesan",
 
@@ -233,6 +241,10 @@ const translations = {
     work_3_desc: "統計モデリング。",
     work_4_title: "可視化",
     work_4_desc: "ダッシュボード作成。",
+    work_de_title: "エンドツーエンドのデータエンジニアリング",
+    work_de_desc: "生のデータソースから信頼できるテーブルまで：自動スクレイピングと取り込み、クレンジングと検証、レポートにすぐ使えるデータウェアハウス層のモデリング。",
+    work_ds_title: "エンドツーエンドのデータサイエンスと分析",
+    work_ds_desc: "ビジネスの問いから意思決定まで：探索的分析、統計モデリングと機械学習を行い、わかりやすいダッシュボードとビジュアルストーリーで届けます。",
     contact_heading: "コンタクト <span>私</span>",
     contact_btn: "メッセージを送る",
 
