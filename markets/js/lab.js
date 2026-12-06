@@ -3,14 +3,16 @@
    #/lab/options  Option payoff builder: combine calls, puts and stock; see payoff, value today and the Greeks
    #/lab/amm      AMM vs order book: price impact of the same trade on x·y=k and on a limit order book
    #/lab/lmsr     Run a prediction market: an LMSR market maker, its prices and its worst-case loss
-   #/lab/exec     Execute a big order: slice 600k KOPI over the day and see impact vs risk */
+   #/lab/exec     Execute a big order: slice 600k KOPI over the day and see impact vs risk
+   #/lab/loan     Crypto leverage: a BTC-backed loan, a looped position or a perp, against a random BTC path
+   #/lab/pmm      Make a prediction market: quote YES around a moving probability, survive news jumps and resolution */
 (function(){'use strict';
 const g=ML.g,U=ML.U,E=ML.MK,F=E.F,icon=ML.icon,esc=ML.esc;
 const $=(s,r=document)=>r.querySelector(s);
 let timer=null;
 ML.labStop=()=>{if(timer){clearInterval(timer);timer=null}};
 
-const TABS=[['mm','scale','Make a market'],['options','layers','Option payoff builder'],['amm','db','AMM vs order book'],['lmsr','target','Run a prediction market'],['exec','brief','Execute a big order']];
+const TABS=[['mm','scale','Make a market'],['options','layers','Option payoff builder'],['amm','db','AMM vs order book'],['lmsr','target','Run a prediction market'],['exec','brief','Execute a big order'],['loan','lock','Crypto leverage'],['pmm','target','Make a prediction market']];
 const svg=inner=>`<svg viewBox="0 0 ${g.VW} ${g.VH}" preserveAspectRatio="xMidYMid meet"><defs><pattern id="dotl" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" style="fill:var(--grid)"/></pattern></defs><rect x="0" y="0" width="${g.VW}" height="${g.VH}" fill="url(#dotl)"/><g class="sx">${inner}</g></svg>`;
 const slider=(id,label,min,max,step,val,help,fmt)=>`<div class="sl"><label for="${id}">${esc(label)}<b id="${id}V">${fmt?fmt(val):val}</b></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}">${help?`<small>${help}</small>`:''}</div>`;
 const bind=(id,fmt,fn)=>{const el=$('#'+id);el.oninput=e=>{const v=+e.target.value;$('#'+id+'V').textContent=fmt?fmt(v):v;fn(v)}};
@@ -22,7 +24,7 @@ ML.lab=function(el,tab){
     <p class="sub">The same small models the lessons use, but now you set the prices. Nothing here is a forecast or trading advice: these are toy markets that behave the way the lessons describe, so you can feel the trade-offs.</p>
     <div class="lab-tabs">${TABS.map(([id,ic,l])=>`<a href="#/lab/${id}" class="${id===tab?'on':''}">${icon(ic,14)}${l}</a>`).join('')}</div></section>
     <div class="lab-grid"><section class="card lab-stage" id="labStage"></section><section class="card lab-ctl" id="labCtl"></section></div>`;
-  ({mm:mmLab,options:optLab,amm:ammLab,lmsr:lmsrLab,exec:execLab})[tab]($('#labStage'),$('#labCtl'));
+  ({mm:mmLab,options:optLab,amm:ammLab,lmsr:lmsrLab,exec:execLab,loan:loanLab,pmm:pmmLab})[tab]($('#labStage'),$('#labCtl'));
 };
 
 /* ================================================================== 1. make a market */
@@ -211,5 +213,96 @@ function execLab(st,ctl){
   bind('eX',v=>F.n(v),v=>{X=v;runs=null;draw()});bind('eN',v=>v,v=>{N=v;runs=null;draw()});bind('eK',v=>v,v=>set(v));
   $('#eOne').onclick=()=>set(-1);$('#eTw').onclick=()=>set(0);$('#eFr').onclick=()=>set(3);$('#eSim').onclick=sim;$('#eNew').onclick=()=>{seed++;draw()};
   draw();
+}
+/* ================================================================== 6. crypto leverage */
+function loanLab(st,ctl){
+  let mode='loan',btc=1,ltv=.5,liqLTV=.85,lev=10,vol=60,seed=1;const P0=60000,D=90;
+  const pathOf=()=>E.path(D+1,{s0:P0,sig:vol/100/Math.sqrt(365),seed});
+  function liqPrice(){if(mode==='loan')return P0*ltv/liqLTV;if(mode==='loop'){const L=1/(1-ltv);return P0*(1-1/L)/liqLTV}return P0*(1-1/lev+.005)}
+  function equity(px){if(mode==='loan')return btc*px-btc*P0*ltv;if(mode==='loop'){const L=1/(1-ltv);return btc*L*px-btc*(L-1)*P0}return btc*P0/lev*(1+lev*(px/P0-1))}
+  function draw(){
+    const path=pathOf(),lp=liqPrice(),hit=path.findIndex(p=>p<=lp);
+    const lo=Math.min(lp*.9,...path)*.97,hi=Math.max(...path)*1.03;
+    const P=g.plot({x:70,y:40,w:470,h:250,xr:[0,D],yr:[lo,hi],nx:9,ny:4,xl:'days',title:`BTC path (vol ${vol}%, seed ${seed}) vs your liquidation price`});
+    let o=P.svg+P.line([[0,lp],[D,lp]],'red',{cls:'dash',w:2})+P.clip(P.line(path.map((p,i)=>[i,p]),'orange',{w:2.6}))+g.yt(P,[lo,hi],v=>'$'+F.n(v/1000,0)+'k')+g.T(P.x+6,P.sy(lp)-5,'liquidation $'+F.n(lp,0),{cls:'b',c:'red'});
+    if(mode==='loan')o+=P.line([[0,P0*ltv/.7],[D,P0*ltv/.7]],'yellow',{cls:'dot',w:1.6});
+    if(hit>=0)o+=g.C(P.sx(hit),P.sy(path[hit]),8,'red',{cls:'big'})+g.pill(P.sx(hit),P.sy(path[hit])+22,'liquidated day '+hit,'red');
+    const cap=btc*P0*(mode==='perp'?1/lev:mode==='loan'?1:1);
+    const eq=path.map((p,i)=>[i,hit>=0&&i>=hit?Math.max(0,equity(path[hit]))*(mode==='loan'?1:.95):equity(p)]);
+    const elo=Math.min(0,...eq.map(e=>e[1])),ehi=Math.max(...eq.map(e=>e[1]),cap)*1.05;
+    const P2=g.plot({x:600,y:40,w:220,h:250,xr:[0,D],yr:[elo,ehi],nx:3,ny:3,title:'Your equity ($)'});
+    o+=P2.svg+P2.line([[0,cap],[D,cap]],'gray',{cls:'dash thin'})+P2.line(eq,hit>=0?'red':'green',{w:2.4})+g.yt(P2,[elo,ehi],v=>'$'+F.n(v/1000,0)+'k');
+    const L=mode==='loan'?1:mode==='loop'?1/(1-ltv):lev,drop=lp/P0-1;
+    o+=g.table(70,330,[{t:'Position',w:240,a:'l'},{t:'',w:200}],[{c:['mode',{loan:'BTC-backed loan',loop:'looped BTC',perp:'isolated perp long'}[mode]]},{c:['exposure to BTC',L.toFixed(1)+'×']},{c:['drop to liquidation',F.pp(drop,1)],b:1,tone:'red'},{c:['outcome after 90 days',hit>=0?'liquidated on day '+hit:'survived: equity '+F.d(equity(path[D]),0)],tone:hit>=0?'red':'green'}],{rh:28});
+    st.innerHTML=svg(o);
+    let n=0;for(let s2=1;s2<=200;s2++){const pp=E.path(D+1,{s0:P0,sig:vol/100/Math.sqrt(365),seed:s2*13});if(pp.some(p=>p<=lp))n++}
+    $('#kpi').innerHTML=`<div><small>Liquidation price</small><b>$${F.n(lp,0)}</b></div><div><small>Room</small><b>${F.pp(drop,1)}</b></div><div><small>Leverage</small><b>${L.toFixed(1)}×</b></div><div><small>Liquidated in 200 sims</small><b>${F.p(n/200,0)}</b></div>`;
+    $('#lLtv').parentElement.style.display=mode==='perp'?'none':'';$('#lLev').parentElement.style.display=mode==='perp'?'':'none';
+    ctl.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+  }
+  ctl.innerHTML=`<h3>${icon('lock',15)} Crypto leverage</h3><p>Start with 1 BTC at $60,000. Borrow against it, loop it, or open a leveraged perp, then run 90 days of random BTC prices and see when liquidation hits.</p>
+    <div class="lab-btns"><button class="btn" data-m="loan">BTC-backed loan</button><button class="btn" data-m="loop">Loop</button><button class="btn" data-m="perp">Perp long</button></div>
+    ${slider('lLtv','Loan-to-value',.1,.8,.05,ltv,'Loan: how much you borrow. Loop: LTV used each round (leverage = 1 ÷ (1 − LTV)).',v=>F.p(v,0))}
+    ${slider('lLev','Perp leverage',1,100,1,lev,'Isolated margin, 0.5% maintenance.',v=>v+'×')}
+    ${slider('lVol','BTC volatility (annual)',20,100,5,vol,'BTC has often run 40–70%.',v=>v+'%')}
+    <div class="lab-btns"><button class="btn pri" id="lNew">${icon('dice',13)}New 90-day path</button></div>
+    <div class="lab-kpis" id="kpi"></div>
+    <p><b>Try:</b> a 50% loan vs a 70% loan at 60% vol, then a 5× loop, then a 20× perp. Watch how fast the liquidation odds climb.</p>`;
+  ctl.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()});
+  bind('lLtv',v=>F.p(v,0),v=>{ltv=v;draw()});bind('lLev',v=>v+'×',v=>{lev=v;draw()});bind('lVol',v=>v+'%',v=>{vol=v;draw()});
+  $('#lNew').onclick=()=>{seed++;draw()};
+  draw();
+}
+/* ================================================================== 7. make a prediction market */
+function pmmLab(st,ctl){
+  const N=120;let s,running,p={half:2,skew:0,auto:true,news:true};
+  function reset(){const seed=(Date.now()%9973)+1;s={t:0,fv:.5,inv:0,cash:0,rnd:U.rng(seed),hist:[{t:0,fv:.5,bid:.48,ask:.52,inv:0,pnl:0}],trades:0,jumps:[],done:false,res:null};running=false;stop();draw();sync()}
+  const clampP=v=>U.clamp(v,.01,.99);
+  function quotes(){const sk=(p.auto?-s.inv*.00004:0)+p.skew/100,h=p.half/100;return {bid:clampP(Math.round((s.fv-h+sk)*100)/100),ask:clampP(Math.round((s.fv+h+sk)*100)/100)}}
+  function tick(){
+    if(s.t>=N){finish();return}
+    const r=s.rnd;let jump=0;if(p.news&&r()<.04){jump=(r()<.5?-1:1)*(.1+r()*.2);s.jumps.push([s.t+1,jump])}
+    const next=clampP(s.fv+jump+U.gauss(r)*.01),q=quotes();
+    for(let k=0;k<3;k++){let side=null;
+      if(jump&&r()<.85)side=next>q.ask?'buy':next<q.bid?'sell':null;
+      else{const sd=r()<.5?'buy':'sell',cost=sd==='buy'?q.ask-s.fv:s.fv-q.bid;if(r()<Math.exp(-Math.max(0,cost)*60))side=sd}
+      if(side==='buy'){s.inv-=100;s.cash+=q.ask*100;s.trades++}else if(side==='sell'){s.inv+=100;s.cash-=q.bid*100;s.trades++}}
+    s.fv=next;s.t++;const q2=quotes();s.hist.push({t:s.t,fv:s.fv,bid:q2.bid,ask:q2.ask,inv:s.inv,pnl:s.cash+s.inv*s.fv});draw();sync();
+    if(s.t>=N)finish();
+  }
+  function finish(){stop();if(s.done)return;s.done=true;s.res=s.rnd()<s.fv?1:0;const L=s.hist[s.hist.length-1];s.final=s.cash+s.inv*s.res;draw();sync()}
+  function play(){if(running||s.done)return;running=true;timer=setInterval(tick,110);sync()}
+  function stop(){running=false;ML.labStop();if($('#pmPlay'))sync()}
+  function draw(){
+    const H=s.hist;
+    const P1=g.plot({x:70,y:34,w:740,h:170,xr:[0,N],yr:[0,1],nx:12,ny:4,title:'Fair probability of YES (blue) and your bid / ask'});
+    const ilo=Math.min(-500,...H.map(h=>h.inv)),ihi=Math.max(500,...H.map(h=>h.inv));
+    const P2=g.plot({x:70,y:252,w:340,h:170,xr:[0,N],yr:[ilo,ihi],nx:4,ny:2,title:'Inventory (YES contracts)'});
+    const pv=H.map(h=>h.pnl).concat(s.done?[s.final]:[]),plo=Math.min(-20,...pv),phi=Math.max(20,...pv);
+    const P3=g.plot({x:470,y:252,w:340,h:170,xr:[0,N],yr:[plo,phi],nx:4,ny:2,title:'P&L ($, marked at fair value)'});
+    let o=P1.svg+P2.svg+P3.svg;
+    s.jumps.forEach(([t,j])=>o+=g.R(P1.sx(t)-1,P1.y,2,P1.h,{fill:`var(--${j>0?'green':'red'})`,op:.5}));
+    o+=P1.line(H.map(h=>[h.t,h.ask]),'red',{w:1.3})+P1.line(H.map(h=>[h.t,h.bid]),'green',{w:1.3})+P1.line(H.map(h=>[h.t,h.fv]),'blue',{w:2.4})+g.yt(P1,[0,.5,1],v=>Math.round(v*100)+'¢');
+    o+=P2.line([[0,0],[N,0]],'gray',{cls:'dash thin'})+P2.line(H.map(h=>[h.t,h.inv]),'purple',{w:2.4})+g.yt(P2,[ilo,0,ihi],v=>F.n(v));
+    o+=P3.line([[0,0],[N,0]],'gray',{cls:'dash thin'})+P3.line(H.map(h=>[h.t,h.pnl]),'orange',{w:2.4})+g.yt(P3,[plo,0,phi],v=>F.d(v,0));
+    if(s.done){o+=g.C(P3.sx(N),P3.sy(s.final),7,s.final>=0?'green':'red',{cls:'big'})+g.pill(P1.x+P1.w/2,P1.y+P1.h/2,'Resolved '+(s.res?'YES ($1)':'NO ($0)')+' · final P&L '+F.d(s.final,0),s.final>=0?'green':'red',{fs:13})}
+    o+=g.T(430,465,`Tick ${s.t} of ${N}`+(s.done?' · resolved':'')+' · green/red bars = news',{a:'middle',cls:'m'});
+    st.innerHTML=svg(o);
+  }
+  function sync(){const L=s.hist[s.hist.length-1];
+    $('#pmPlay').innerHTML=running?`${icon('timer',13)}Pause`:`${icon('play',13)}${s.done?'Finished':s.t?'Resume':'Start'}`;
+    $('#pmAuto').classList.toggle('on',p.auto);$('#pmNews').classList.toggle('on',p.news);
+    $('#kpi').innerHTML=`<div><small>Trades</small><b>${s.trades}</b></div><div><small>Inventory</small><b>${F.n(s.inv)} YES</b></div><div><small>P&amp;L (marked)</small><b>${F.d(L.pnl,0)}</b></div><div><small>After resolution</small><b>${s.done?F.d(s.final,0):'—'}</b></div>`}
+  ctl.innerHTML=`<h3>${icon('target',15)} Make a prediction market</h3><p>Quote YES on “Will the Central Bank of Nusa cut rates in March?” Noise traders trade more when your quotes are tight; when news breaks, informed traders hit your stale quotes. At the end the market resolves to $1 or $0.</p>
+    ${slider('pmH','Half-spread',1,10,1,p.half,'Distance from fair value to each quote, in cents.',v=>v+'¢')}
+    ${slider('pmS','Skew',-5,5,1,p.skew,'Shift both quotes. Negative = lower, to sell YES inventory.',v=>(v>0?'+':'')+v+'¢')}
+    <div class="lab-btns"><button class="btn pri" id="pmPlay"></button><button class="btn" id="pmReset">${icon('repeat',13)}Reset</button></div>
+    <div class="lab-btns"><button class="btn" id="pmAuto">Auto-skew by inventory</button><button class="btn" id="pmNews">News jumps</button></div>
+    <div class="lab-kpis" id="kpi"></div>
+    <p><b>Try:</b> a 1¢ spread with news on, then 5¢. Then turn auto-skew off and watch inventory, and the resolution, decide your P&amp;L.</p>`;
+  bind('pmH',v=>v+'¢',v=>{p.half=v});bind('pmS',v=>(v>0?'+':'')+v+'¢',v=>{p.skew=v});
+  $('#pmPlay').onclick=()=>running?stop():play();$('#pmReset').onclick=reset;
+  $('#pmAuto').onclick=()=>{p.auto=!p.auto;sync()};$('#pmNews').onclick=()=>{p.news=!p.news;sync()};
+  reset();
 }
 })();

@@ -11,15 +11,16 @@ const MODULES = [
   {id:'experiments',num:'03',title:'Experimentation',c:'green',lessons:['ab-testing','cuped','sequential-testing','bandits','switchback','quasi-experiments']},
   {id:'causality',num:'04',title:'Regression, Time & Causality',c:'yellow',lessons:['correlation-regression','time-series','survival-analysis','causal-graphs','uplift-modeling']},
   {id:'foundations',num:'05',title:'Foundations',c:'brown',lessons:['what-is-ml','overfitting','gradient-descent','evaluation','data-prep-leakage','hyperparameter-tuning','ml-in-production']},
-  {id:'supervised',num:'06',title:'Supervised Learning',c:'green',lessons:['linear-regression','logistic-regression','regularization','naive-bayes','knn','svm','imbalanced-calibration','explainability','recommender-systems']},
+  {id:'supervised',num:'06',title:'Supervised Learning',c:'green',lessons:['linear-regression','logistic-regression','regularization','naive-bayes','knn','svm','imbalanced-calibration','explainability','recommender-systems','uncertainty-conformal','few-labels']},
   {id:'trees',num:'07',title:'Trees & Ensembles',c:'yellow',lessons:['decision-trees','random-forest','gradient-boosting']},
-  {id:'unsupervised',num:'08',title:'Unsupervised Learning',c:'purple',lessons:['k-means','dbscan-hierarchical','gmm-em','pca','tsne-umap','anomaly-detection']},
+  {id:'unsupervised',num:'08',title:'Unsupervised Learning',c:'purple',lessons:['k-means','dbscan-hierarchical','gmm-em','pca','tsne-umap','anomaly-detection','association-rules','topics-factors']},
   {id:'neural',num:'09',title:'Neural Networks',c:'blue',lessons:['perceptron-mlp','backpropagation','training-tricks','cnn','rnn-lstm','contrastive-learning','graph-neural-networks']},
-  {id:'beyond',num:'10',title:'Beyond Labels',c:'orange',lessons:['reinforcement-learning','autoencoders-vae','gans-diffusion','kalman-filter']},
+  {id:'beyond',num:'10',title:'Beyond Labels',c:'orange',lessons:['reinforcement-learning','autoencoders-vae','gans-diffusion','kalman-filter','flows-energy','robotics-world-models']},
   {id:'llm-read',num:'11',title:'How LLMs Read',c:'pink',lessons:['tokenization','embeddings','attention','multi-head','positional-encoding']},
-  {id:'transformer',num:'12',title:'Inside the Transformer',c:'red',lessons:['transformer-block','gpt-decoder','sampling','context-window','scaling-laws','looped-transformers','mixture-of-experts','fast-inference']},
-  {id:'llm-use',num:'13',title:'Making LLMs Useful',c:'gray',lessons:['pretraining','alignment','lora-quantization','rag','agents','reasoning-models','llm-evaluation','prompting-structured-output','distillation-synthetic-data','interpretability']},
-  {id:'media',num:'14',title:'Images & Video',c:'purple',lessons:['text-to-image','text-to-video','video-platforms','vision-language-speech']}
+  {id:'transformer',num:'12',title:'Inside the Transformer',c:'red',lessons:['transformer-block','gpt-decoder','sampling','context-window','scaling-laws','looped-transformers','mixture-of-experts','fast-inference','state-space-models']},
+  {id:'llm-use',num:'13',title:'Making LLMs Useful',c:'gray',lessons:['pretraining','alignment','lora-quantization','rag','agents','reasoning-models','llm-evaluation','prompting-structured-output','distillation-synthetic-data','interpretability','text-to-sql','graphrag','agent-memory','model-merging','llm-safety']},
+  {id:'media',num:'14',title:'Images & Video',c:'purple',lessons:['text-to-image','text-to-video','video-platforms','vision-language-speech','3d-generation']},
+  {id:'trust',num:'15',title:'Trust, Privacy & Science',c:'brown',lessons:['privacy-federated','fairness','ai-for-science']}
 ];
 const KINDS = {setup:['Setup','gray'],problem:['Problem','red'],solution:['Solution','green'],technique:['Technique','blue'],tradeoff:['Trade-off','yellow'],insight:['Insight','purple'],recap:['Recap','brown'],math:['Math','pink']};
 const LESSONS = {};
@@ -62,6 +63,7 @@ const IC = {
   tool:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
   img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/>',
   sparkle:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
   dollar:'<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
   x:'<path d="M6 6l12 12M18 6 6 18"/>',
   flask:'<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/>',

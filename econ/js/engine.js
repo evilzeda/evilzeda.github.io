@@ -12,7 +12,7 @@ const MODULES = [
   {id:'rates',num:'04',title:'Interest Rates & the Central Bank',c:'orange',lessons:['policy-rate','real-rates','inflation','deflation','taylor-rule','asset-prices','zero-bound']},
   {id:'cycles',num:'05',title:'Core Forces & Cycles',c:'purple',lessons:['productivity','short-cycle','recession','long-cycle','debt-burden','bubble','debt-peak']},
   {id:'delev',num:'06',title:'Deleveraging & Policy Levers',c:'red',lessons:['deleveraging','austerity','debt-reduction','redistribution','printing','beautiful','growth-vs-rate','lost-decade','three-rules']},
-  {id:'history',num:'07',title:'Financial Crises Through History',c:'yellow',lessons:['crisis-timeline','first-crisis','tulip-mania','south-sea','bank-panics','great-depression','em-crises','gfc-2008','crisis-pattern']},
+  {id:'history',num:'07',title:'Financial Crises Through History',c:'yellow',lessons:['crisis-timeline','first-crisis','tulip-mania','south-sea','bank-panics','great-depression','em-crises','gfc-2008','covid-2020','crisis-pattern']},
   {id:'dollar',num:'08',title:'The Dollar & the World',c:'pink',lessons:['reserve-currency','rise-of-dollar','bretton-woods','petrodollar','why-dollar','exorbitant-privilege']},
   {id:'banks',num:'09',title:'Commercial Banks: How They Operate',c:'green',lessons:['what-banks-do','bank-balance-sheet','bank-profit','credit-risk','bank-capital','bank-liquidity','payments','bank-oversight','selling-loans']},
   {id:'centralbanks',num:'10',title:'Central Banks: How They Operate',c:'orange',lessons:['cb-roles','cb-balance-sheet','rate-corridor','open-market-ops','reserve-requirements','lolr-ops','fx-ops','qe-qt']},

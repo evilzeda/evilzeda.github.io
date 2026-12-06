@@ -80,6 +80,22 @@ ML.src={
  'convertibles':[W('Convertible bond','Convertible_bond'),W('Convertible arbitrage','Convertible_arbitrage'),I('Convertible bond','c/convertiblebond.asp')],
  'staking':[W('Proof of stake','Proof_of_stake'),W('Ethereum','Ethereum'),W('Decentralized finance','Decentralized_finance')],
  'tokenized-rwa':[W('Tokenization (asset tokenization section)','Tokenization_(data_security)'),W('Stablecoin','Stablecoin'),W('BlackRock','BlackRock')],
+ 'btc-loans':[W('Celsius Network','Celsius_Network'),W('BlockFi','BlockFi'),W('Bitcoin','Bitcoin'),W('Rehypothecation','Rehypothecation')],
+ 'exchange-margin':[W('Margin (finance)','Margin_(finance)'),W('Perpetual futures','Perpetual_futures'),W('Liquidation','Liquidation')],
+ 'looping':[W('Decentralized finance','Decentralized_finance'),W('Leverage (finance)','Leverage_(finance)'),W('Geometric series','Geometric_series')],
+ 'leveraged-tokens':[W('Exchange-traded fund (leveraged ETFs)','Leveraged_exchange-traded_fund'),W('Volatility drag (Kelly criterion)','Kelly_criterion')],
+ 'btc-treasury':[W('Strategy (company)','Strategy_(company)'),W('Michael Saylor','Michael_Saylor'),W('Convertible bond','Convertible_bond')],
+ 'crypto-contagion':[W('Cryptocurrency bubble (2022 crash)','Cryptocurrency_bubble'),W('Terra (blockchain)','Terra_(blockchain)'),W('Three Arrows Capital','Three_Arrows_Capital'),W('Bankruptcy of FTX','Bankruptcy_of_FTX')],
+ 'crypto-options':[W('Cryptocurrency exchange','Cryptocurrency_exchange'),W('Option (finance)','Option_(finance)'),W('Volatility smile','Volatility_smile')],
+ 'pm-scalar':[W('Prediction market','Prediction_market'),W('Probability distribution','Probability_distribution'),WZ],
+ 'pm-conditional':[W('Futarchy','Futarchy'),W('Conditional probability','Conditional_probability'),HAN],
+ 'pm-time-fees':[W('Time value of money','Time_value_of_money'),W('Prediction market','Prediction_market'),WZ],
+ 'pm-market-making':[W('Market maker','Market_maker'),W('Polymarket','Polymarket'),GM],
+ 'pm-integrity':[['Polymarket volume inflated by “artificial” activity, study finds (Nov 2025)','https://fortune.com/2025/11/07/polymarket-wash-trading-inflated-prediction-markets-columbia-research/','Bloomberg via Fortune'],['French whale’s ~$30M of pro-Trump bets on Polymarket (Nov 2024)','https://fortune.com/2024/11/02/french-whale-polymarket-30-million-donald-trump-election-bet-kamala-harris/','Fortune'],W('Wash trade','Wash_trade')],
+ 'pm-insider':[['The First Prediction Market Insider Trading Case (May 2026)','https://www.sidley.com/en/insights/newsupdates/2026/05/the-first-prediction-market-insider-trading-case','Sidley Austin'],['Polymarket insider trading charges illustrate DOJ and CFTC enforcement strategy (Apr 2026)','https://www.debevoise.com/insights/publications/2026/04/polymarket-insider-trading-charges-illustrate-doj','Debevoise & Plimpton'],W('Insider trading','Insider_trading')],
+ 'pm-accuracy':[W('Brier score','Brier_score'),W('Scoring rule','Scoring_rule'),W('Calibration (statistics)','Calibration_(statistics)'),WZ],
+ 'pm-regulation':[['Elections Betting Pays Off, For Now: Implications for Future Event Contracts','https://www.clearygottlieb.com/news-and-insights/publication-listing/elections-betting-pays-off-for-now-implications-for-future-event-contracts','Cleary Gottlieb'],['Prediction Markets Litigation Tracker','https://www.foley.com/?p=130779','Foley & Lardner'],['Polymarket to return to U.S. after acquisition (Jul 2025)','https://axios.com/2025/07/21/prediction-market-polymarket-us','Axios'],W('Kalshi','Kalshi')],
+ 'pm-hedging':[W('Hedge (finance)','Hedge_(finance)'),W('Kelly criterion','Kelly_criterion'),W('Diversification (finance)','Diversification_(finance)')],
  'event-arb':[W('Arbitrage','Arbitrage'),W('Binary option (digital option)','Binary_option'),W('Risk-neutral measure','Risk-neutral_measure'),WZ]
 };
 })();

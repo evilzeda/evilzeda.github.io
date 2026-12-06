@@ -182,7 +182,28 @@ SD.src={
     ['Why reading PDFs is hard (content streams, reading order)','https://www.llamaindex.ai/blog/why-reading-pdfs-is-hard','LlamaIndex Blog'],
     ['pdf2docx: rule-based PDF → DOCX (PyMuPDF + python-docx)','https://github.com/artifexsoftware/pdf2docx','Artifex · GitHub'],
     ['LibreOffice command line (--convert-to, implies --headless)','https://manpages.debian.org/trixie/libreoffice-common/libreoffice.1.en.html','Debian manpages'],
-    W('Optical character recognition','Optical_character_recognition')]
+    W('Optical character recognition','Optical_character_recognition')],
+  'web-search':[
+    ['In-depth guide to how Google Search works','https://developers.google.com/search/docs/fundamentals/how-search-works','Google Search Central'],
+    W('Inverted index','Inverted_index'),
+    W('Web crawler','Web_crawler'),
+    W('PageRank','PageRank')],
+  'file-sync':[
+    ['Streaming file synchronization','https://dropbox.tech/infrastructure/streaming-file-synchronization','Dropbox Tech Blog'],
+    ['Inside LAN Sync (blocks and namespaces)','https://dropbox.tech/infrastructure/inside-lan-sync','Dropbox Tech Blog'],
+    ['Inside the Magic Pocket (block storage)','https://dropbox.tech/infrastructure/inside-the-magic-pocket','Dropbox Tech Blog']],
+  'kubernetes':[
+    ['Kubernetes components','https://kubernetes.io/docs/concepts/overview/components/','Kubernetes Docs'],
+    ['Cluster architecture','https://kubernetes.io/docs/concepts/architecture/','Kubernetes Docs'],
+    ['Controllers','https://kubernetes.io/docs/concepts/architecture/controller/','Kubernetes Docs']],
+  'flash-sale':[
+    ['Build a virtual waiting room with DynamoDB and Lambda at SeatGeek','https://aws.amazon.com/blogs/architecture/build-a-virtual-waiting-room-with-amazon-dynamodb-and-aws-lambda-at-seatgeek/','AWS Architecture Blog'],
+    ['Ticketing system and the virtual waiting room (talk)','https://www.infoq.com/presentations/ticketing-system-virtual-waiting-room/','InfoQ · SeatGeek'],
+    ['Redis SET (NX, EX options)','https://redis.io/docs/latest/commands/set/','Redis Docs']],
+  'llm-serving':[
+    ['Efficient Memory Management for LLM Serving with PagedAttention','https://arxiv.org/abs/2309.06180','Kwon et al. · SOSP 2023'],
+    ['vLLM project','https://sky.cs.berkeley.edu/project/vllm/','UC Berkeley Sky Lab'],
+    ['Server-sent events','https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events','MDN Web Docs']]
 };
 })();
 
@@ -209,6 +230,9 @@ const PAR={
   'authorization':[6],
   'encryption':[7],
   'netflix-streaming':[5],
+  'web-search':[2,5],
+  'kubernetes':[5],
+  'llm-serving':[6],
   'testing':[8]
 };
 for(const id in PAR){const L=SD.LESSONS[id];if(!L)continue;PAR[id].forEach(n=>{if(L.steps[n-1])L.steps[n-1].par=1})}

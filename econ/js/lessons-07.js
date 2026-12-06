@@ -265,4 +265,52 @@ steps:[
  {k:'recap',t:'Leverage and policy decide the damage',short:'Damage',
   b:'Tulips hurt buyers but not the economy, because little debt was involved. 1929 and 2008 had huge leverage; what separated a decade of depression from a painful but shorter slump was how fast policymakers used the levers from Module 06. History is the best evidence that Dalio’s machine is real.'}
 ]});
+/* ======================================================= COVID-19, 2020 */
+const UR=[[2019,3.6],[2019.5,3.6],[2020,3.5],[2020.17,3.5],[2020.25,4.4],[2020.33,14.7],[2020.42,13.2],[2020.5,11.0],[2020.75,7.8],[2021,6.4],[2021.5,5.9],[2022,4.0],[2022.5,3.6],[2023,3.4],[2023.5,3.6],[2024,3.7]];
+const CPI=[[2019,1.6],[2019.5,1.8],[2020,2.5],[2020.33,0.3],[2020.5,1.0],[2021,1.4],[2021.33,4.2],[2021.5,5.4],[2022,7.5],[2022.42,9.1],[2022.5,8.5],[2022.92,6.5],[2023.17,5.0],[2023.42,3.0],[2023.92,3.4],[2024.5,3.0]];
+const FFR=[[2019,2.5],[2019.6,2.0],[2019.85,1.75],[2020.17,1.75],[2020.18,1.25],[2020.2,0.25],[2022.2,0.25],[2022.3,1.0],[2022.45,1.75],[2022.55,2.5],[2022.7,3.25],[2022.85,4.0],[2022.95,4.5],[2023.1,4.75],[2023.25,5.0],[2023.4,5.25],[2023.55,5.5],[2024.5,5.5]];
+ML.add({id:'covid-2020',title:'COVID-19: The 2020 Sudden Stop',min:13,lvl:'Intermediate',
+sub:'Unlike almost every other crisis in this module, COVID-19 did not start with a credit boom. A virus shut the economy down almost overnight, markets panicked, and the fastest policy response in history kept it from turning into a depression. The bill came later, as inflation.',
+keys:'covid 19 coronavirus pandemic 2020 lockdown recession sudden stop dash for cash treasury market march 2020 fed zero rates QE swap lines CARES act stimulus bank indonesia burden sharing inflation 2022 rate hikes',
+learn:['Why COVID was a different kind of crisis','The March 2020 dash for cash','The policy response: Fed, government, Bank Indonesia','Why it did not become a depression','The after-effect: inflation and rate hikes'],
+cheat:['Cause: an outside shock (a virus and lockdowns), not a credit bubble. Spending stopped because people <i>could not</i> spend, not because debts went bad.','US unemployment jumped from 3.5% (Feb 2020) to <b>14.7%</b> (Apr 2020). Indonesia’s GDP fell <b>2.07%</b> in 2020, its first annual contraction since 1998.','March 2020: stocks fell ~34% in five weeks and even US Treasuries were dumped in a global <b>dash for cash</b>.','Response: Fed to 0–0.25%, QE, swap lines, emergency lending; Fed balance sheet ~$4.2T → ~$8.9T. US government aid of trillions. BI cut to 3.75% and bought government bonds (burden sharing).','Why no depression: income was replaced, so debts kept being paid; no debt-deflation spiral (lesson 7.6).','After-effect: US inflation peaked at <b>9.1%</b> (June 2022), the Fed hiked fast, and that helped trigger the SVB run in 2023 (lesson 7.8).'],
+met:[['u','US unemployment','alert'],['spx','S&P 500','trend'],['fed','Fed balance sheet','dollar'],['cpi','US inflation','scale']],
+hero:0,
+draw(si,g){
+  if(si===0){const P=g.plot({x:90,y:40,w:470,h:330,xr:[2019,2024],yr:[0,16],nx:5,ny:4,title:'US unemployment rate (%, approx.)'});
+    let o=P.svg+g.band(P,2020.15,2020.4,'red','lockdowns',{ly:12})+P.line(UR,'red',{w:3})+P.pts([{x:2020.33,y:14.7,c:'red'}],6)+g.T(P.sx(2020.33)+10,P.sy(14.7)+4,'14.7% (Apr 2020)',{cls:'b',c:'red'});
+    for(let y=2019;y<=2024;y++)o+=g.T(P.sx(y),P.y+P.h+14,y,{a:'middle',cls:'m'});o+=yl(g,P,[0,4,8,12,16],v=>v+'%');
+    return o+g.panel(600,70,'Indonesia',['GDP 2020: −2.07%','Q2 2020: −5.32% (yoy)','first annual fall since 1998','poverty up to 9.8% (Mar 2020)'],'yellow',{w:250})+g.panel(600,230,'Different from other crises',['no credit bubble burst','spending stopped because','  shops, offices, borders closed'],'blue',{w:250});}
+  if(si===1)return g.timeline(80,170,700,[['Feb 19','S&P 500 peak'],['Mar 3','Fed cuts 0.5pt'],['Mar 9–18','Treasuries dumped'],['Mar 15','rates → 0, QE $700B'],['Mar 23','stocks −34%: bottom']],{on:4,done:4,c:'red'})
+    +g.panel(150,280,'The dash for cash',['investors sold everything, even “safe”','US government bonds, to get dollars:','10-yr yield up ~0.65pt in 9 days','dealers could not absorb the selling'],'red',{w:330})+g.panel(520,280,'Then it turned',['Fed bought Treasuries in huge size,','opened swap lines, backed','corporate credit. By August the','S&P 500 was back at its highs.'],'green',{w:290});
+  if(si===2)return g.table(60,60,[{t:'Who',w:170,a:'l'},{t:'What they did (2020)',w:560,a:'l'}],[
+    {c:['Federal Reserve','rates to 0–0.25%; QE ($700B, then open-ended); dollar swap lines'],tone:'green'},
+    {c:['','emergency lending (incl. corporate bonds, first time); reserve requirements → 0']},
+    {c:['','balance sheet $4.3T (Mar 2020) → $7.2T (Jun 2020) → ~$8.9T (2022)']},
+    {c:['US government','CARES Act ~$2.2T: cheques to households, jobless benefits, loans to firms'],tone:'orange',top:1},
+    {c:['Bank Indonesia','5 rate cuts in 2020 to 3.75% (3.50% in 2021); liquidity injections'],tone:'blue',top:1},
+    {c:['','bought government bonds directly under Law No. 2/2020 (“burden sharing”)']}],{rh:44});
+  if(si===3)return [['1929','red',['policy tightened, banks failed','money supply fell ~⅓','stocks: ~25 years to regain peak']],['2008','orange',['response over ~1 year','bank losses at the centre','stocks: ~5½ years to regain peak']],['2020','green',['response within weeks','incomes replaced, banks intact','stocks: ~5 months to regain peak']]].map(([t,c,ls],i)=>g.box(160+i*270,110,200,56,t,c,{hot:1,fs:16})+ls.map((l,j)=>g.T(160+i*270,170+j*22,l,{a:'middle',cls:'m'})).join('')).join('')
+    +g.panel(170,280,'In Dalio’s terms',['cut rates + print money + government spending, all at once,','fast enough that incomes kept up with debt payments:','a very fast “beautiful deleveraging” (lesson 6.6)'],'blue',{w:520});
+  const P=g.plot({x:90,y:40,w:620,h:330,xr:[2019,2024.5],yr:[0,10],nx:11,ny:5,title:'US inflation vs Fed policy rate (%, approx.)'});
+  let o=P.svg+P.line(CPI,'red',{w:3})+P.line(FFR,'blue',{w:3})+P.pts([{x:2022.42,y:9.1,c:'red'}],6)+g.T(P.sx(2022.42)+10,P.sy(9.1)+4,'9.1% (Jun 2022)',{cls:'b',c:'red'});
+  o+=P.line([[2023.2,0],[2023.2,10]],'gray',{cls:'dash thin'})+g.pill(P.sx(2023.2),P.sy(1),'SVB run (Mar 2023)','purple');
+  for(let y=2019;y<=2024;y++)o+=g.T(P.sx(y),P.y+P.h+14,y,{a:'middle',cls:'m'});o+=yl(g,P,[0,2,4,6,8,10],v=>v+'%');
+  return o+g.T(P.sx(2019.1),P.sy(8.6),'— inflation (CPI)',{cls:'b',c:'red'})+g.T(P.sx(2019.1),P.sy(7.8),'— Fed policy rate',{cls:'b',c:'blue'});
+},
+steps:[
+ {k:'setup',t:'A crisis from outside',short:'The shock',m:{u:'3.5% → 14.7%'},
+  b:'Every other crisis in this module grew from inside the economy: too much debt, a bubble, a bank run. COVID-19 came from outside. In March and April 2020 governments closed shops, offices and borders to slow the virus, and spending stopped almost overnight. US unemployment went from a 50-year low of 3.5% in February to <b>14.7%</b> in April. Indonesia’s economy shrank <b>5.32%</b> (year on year) in the second quarter and <b>2.07%</b> for 2020, its first annual contraction since the 1998 crisis.',
+  ch:['Spending fell because people could not spend, not because they were broke']},
+ {k:'problem',t:'The March 2020 dash for cash',short:'Panic',m:{spx:'−34% in 5 weeks'},
+  b:'Markets panicked. The S&P 500 fell about <b>34%</b> from its 19 February peak to the 23 March bottom, with trading halted three times in a week. The strangest part: investors also sold US Treasury bonds, normally the safest asset in the world, because what they needed was cash (dollars) right now. Dealers could not absorb the flood of selling and the Treasury market stopped working properly. It was a run on market liquidity, like a bank run (lesson 7.5) but in bond markets.'},
+ {k:'solution',t:'The response',short:'Response',m:{fed:'$4.3T → $7.2T in 3 months'},
+  b:'The Fed cut rates by 0.5 point on 3 March and to <b>0–0.25%</b> on Sunday 15 March, and launched $700 billion of bond buying (QE), soon made open-ended. It reopened dollar swap lines to foreign central banks (lesson 8.6) and for the first time lent against corporate bonds. Its balance sheet grew from $4.3 trillion to $7.2 trillion in three months, and to nearly $9 trillion by 2022. Congress passed about $2.2 trillion of aid (the CARES Act). In Indonesia, Bank Indonesia cut five times to <b>3.75%</b> and, under an emergency law, bought government bonds directly to fund the crisis budget (“burden sharing”, lesson 10.8).'},
+ {k:'insight',t:'Why no depression',short:'Why it worked',
+  b:'In 1929 policy tightened and the debt-deflation spiral ran for years (lesson 7.6). In 2020 the three levers Dalio describes (cut rates, print money, government spending) were pulled together and within weeks. Because household and company incomes were largely replaced, debts kept being paid, banks stayed solid, and no spiral started. The S&P 500 was back at its highs by August 2020. It was a very fast version of Dalio’s “beautiful deleveraging” (lesson 6.6).'},
+ {k:'tradeoff',t:'The bill: inflation',short:'Aftermath',m:{cpi:'9.1% (Jun 2022)'},
+  b:'The money and spending stayed while supply chains were still broken, and Russia’s invasion of Ukraine pushed up energy and food prices. US inflation reached <b>9.1%</b> in June 2022, a 40-year high. The Fed then raised rates from near zero by about 5 points in under 18 months, the fastest pace in four decades. Bonds bought at low pandemic yields lost value, which is exactly what sank Silicon Valley Bank in March 2023 (lesson 7.8). The rescue in one crisis planted the seeds of the next.',
+  ch:['+ Avoided a depression','- Inflation, then fast rate hikes and bank stress']}
+]});
+
 })();

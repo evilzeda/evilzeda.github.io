@@ -96,7 +96,7 @@ steps:[
  {k:'math',t:'Pricing the risk',short:'Expected loss',m:{el:'0.8% a year',rate:'≈ 9%'},
   b:'If loans like Sari’s default 2% of the time and the bank loses 40% when they do, the <b>expected loss</b> is 0.8% a year. The loan rate must cover funding (3.5%), running costs (~2%), that expected loss, and a return on the capital the bank must hold against the loan. Riskier borrowers pay more.'},
  {k:'problem',t:'Growing too fast',short:'Warning sign',
-  b:'In Bank Nusa’s model, pushing loan growth to 25% a year means lending to weaker borrowers, and loan losses climb a couple of years later. Fast credit growth is the most reliable early-warning sign of banking trouble, in a single bank and in a whole economy (lesson 7.9). Banks book <b>provisions</b> for expected losses in advance, and track the share of loans no longer being repaid (the <b>NPL ratio</b>).'}
+  b:'In Bank Nusa’s model, pushing loan growth to 25% a year means lending to weaker borrowers, and loan losses climb a couple of years later. Fast credit growth is the most reliable early-warning sign of banking trouble, in a single bank and in a whole economy (lesson 7.10). Banks book <b>provisions</b> for expected losses in advance, and track the share of loans no longer being repaid (the <b>NPL ratio</b>).'}
 ]});
 
 /* ======================================================= capital */
@@ -228,7 +228,7 @@ draw(si,g){
   if(si===3)return g.table(110,70,[{t:'HSBC’s $300M slice',w:330,a:'l'},{t:'$ millions',w:140}],[{c:['Face value (what it lent)','300']},{c:['Sold at ~85 cents','255']},{c:['Loss booked on the sale','−45'],cc:[null,'red']},{c:['Capital it no longer has to hold (≈12% × $300M)','≈ 36'],cc:[null,'green'],top:1},{c:['Exposure to Jupiter left','0'],tone:'green',b:1}],{rh:46})
     +g.panel(110,340,'Why take the hit?',['cap the loss: Jupiter could fall further','free capital and limits for new loans','cut concentration in one tenant / sector','origination fees were already earned'],'yellow',{w:400})+g.panel(560,340,'Who buys?',['private credit funds','insurers, asset managers','at a yield high enough for the risk'],'purple',{w:300});
   return [['Not a crisis (yet)','green',['buyers did show up','advanced projects > 90','banks: “risk management”']],['A price signal','orange',['private loans have no daily price','each sale reveals one','others must re-mark similar loans']],['Risk moves, not vanishes','red',['from banks to private credit','less regulated, less visible','same tenants, same projects']]].map(([t,c,ls],i)=>g.box(160+i*270,130,230,60,t,c,{hot:1})+ls.map((l,j)=>g.T(160+i*270,195+j*22,l,{a:'middle',cls:'m'})).join('')).join('')
-    +g.panel(170,300,'Links in this course',['9.4 credit risk · 9.5 capital · 9.6 liquidity','11.4 bank net worth & fire sales · 11.3 credit spreads','7.9 the crisis pattern: credit boom → losses → retreat'],'blue',{w:520});
+    +g.panel(170,300,'Links in this course',['9.4 credit risk · 9.5 capital · 9.6 liquidity','11.4 bank net worth & fire sales · 11.3 credit spreads','7.10 the crisis pattern: credit boom → losses → retreat'],'blue',{w:520});
 },
 steps:[
  {k:'history',t:'What happened',short:'The news',m:{px:'mid-80s to 90+'},
@@ -243,7 +243,7 @@ steps:[
   b:'Selling $300M at 85 locks in a loss of about <b>$45M</b>. Why do it? Holding the loan ties up capital (lesson 9.5): roughly 12 cents of equity per dollar, about $36M here, which can back new loans instead. Banks also have internal <b>limits</b> on how much they lend to one tenant or one industry, and the AI build-out pushed many to those limits. Selling also <b>caps the loss</b> if the project slips further, and the fees for arranging the loan were earned at the start. The buyers are mostly private credit funds, insurers and asset managers, who take the risk at a higher yield.',
   ch:['+ Loss known today; capital freed','- Gives up the upside if the project ends up fine']},
  {k:'insight',t:'What it tells us',short:'Signal',
-  b:'Banks described these sales as risk management, not a wave of defaults, and loans on the more advanced campuses still traded above 90. But they matter in three ways. Private loans have no daily market price, so each sale <b>reveals one</b>, and holders of similar loans may have to mark them down (lesson 11.4 on how falling prices hit bank capital). The risk is <b>not gone</b>: it moves from regulated banks to less visible private credit. And the pattern (fast credit growth into one hot sector, then lenders pulling back) is the early part of the cycle described in lesson 7.9. Whether it ends there depends on whether the campuses get built and rented.'}
+  b:'Banks described these sales as risk management, not a wave of defaults, and loans on the more advanced campuses still traded above 90. But they matter in three ways. Private loans have no daily market price, so each sale <b>reveals one</b>, and holders of similar loans may have to mark them down (lesson 11.4 on how falling prices hit bank capital). The risk is <b>not gone</b>: it moves from regulated banks to less visible private credit. And the pattern (fast credit growth into one hot sector, then lenders pulling back) is the early part of the cycle described in lesson 7.10. Whether it ends there depends on whether the campuses get built and rented.'}
 ]});
 
 })();

@@ -15,7 +15,9 @@ const MODULES = [
   {id:'plumbing',num:'07',title:'Market Plumbing',c:'brown',lessons:['order-types','auctions','nbbo-fragmentation','pfof','hft-latency','clearing-settlement','index-rebalancing']},
   {id:'credit',num:'08',title:'Credit, Rates & FX',c:'pink',lessons:['credit-spreads','cds','irs','repo-sofr','fx-forwards','carry-trade']},
   {id:'risk',num:'09',title:'Risk, Portfolio & Quant Strategies',c:'blue',lessons:['beta-hedging','var','sharpe-drawdown','kelly','factors','pairs-trading','vix-products']},
-  {id:'structured',num:'10',title:'Structured, Hybrid & Tokenized Assets',c:'gray',lessons:['mbs','clo','tips','convertibles','staking','tokenized-rwa']}
+  {id:'structured',num:'10',title:'Structured, Hybrid & Tokenized Assets',c:'gray',lessons:['mbs','clo','tips','convertibles','staking','tokenized-rwa']},
+  {id:'cryptocredit',num:'11',title:'Crypto Credit & Leverage',c:'yellow',lessons:['btc-loans','exchange-margin','looping','leveraged-tokens','btc-treasury','crypto-contagion','crypto-options']},
+  {id:'predict2',num:'12',title:'Prediction Markets, Advanced',c:'green',lessons:['pm-scalar','pm-conditional','pm-time-fees','pm-market-making','pm-integrity','pm-insider','pm-accuracy','pm-regulation','pm-hedging']}
 ];
 const KINDS = {setup:['Setup','gray'],problem:['Problem','red'],solution:['Solution','green'],technique:['Technique','blue'],tradeoff:['Trade-off','yellow'],insight:['Insight','purple'],recap:['Recap','brown'],math:['Math','pink'],policy:['Policy','orange'],history:['History','brown'],trade:['Trade','green'],risk:['Risk','red']};
 const LESSONS = {};
@@ -385,7 +387,7 @@ function homeView(){
       <div class="h-bar">${MODULES.map((m,i)=>`<i style="background:var(--${m.c});animation-delay:${(i*0.07).toFixed(2)}s"></i>`).join('')}</div>
       <div class="h-kick">Capital markets · ${MODULES.length} modules · ${ORDER.length} lessons · ${total} animated steps · ${papers.size} sources</div>
       <h1 class="h-title">Order <mark>Flow</mark>, capital markets step by step</h1>
-      <p class="h-tag">How prices are actually made. Follow one fictional listed company, Kopi Nusa (KOPI), from its order book and market makers to options and the Greeks, futures and the yield curve, Bitcoin, perps and AMMs, prediction markets where prices are probabilities, liquidity and price impact, the plumbing of exchanges and clearing, credit, rates and FX, the risk and quant tools used to size and hedge it all, and structured, hybrid and tokenized assets. Every chart is computed live from small models, and the Lab lets you make markets and build option trades yourself.</p>
+      <p class="h-tag">How prices are actually made. Follow one fictional listed company, Kopi Nusa (KOPI), from its order book and market makers to options and the Greeks, futures and the yield curve, Bitcoin, perps and AMMs, prediction markets where prices are probabilities, liquidity and price impact, the plumbing of exchanges and clearing, credit, rates and FX, the risk and quant tools used to size and hedge it all, structured, hybrid and tokenized assets, crypto credit and leverage, and advanced prediction markets. Every chart is computed live from small models, and the Lab lets you make markets and build option trades yourself.</p>
       <div class="h-btns">
         <button class="btn pri" id="startB">${icon('play',13)}<span>Start from lesson 1</span></button>
         <button class="btn" id="llmB">${icon('list',13)}<span>How an order book works</span></button><a class="btn" href="#/lab">${icon('sparkle',13)}<span>Open the Lab</span></a>
