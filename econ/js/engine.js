@@ -15,7 +15,7 @@ const MODULES = [
   {id:'history',num:'07',title:'Financial Crises Through History',c:'yellow',lessons:['crisis-timeline','first-crisis','tulip-mania','south-sea','bank-panics','great-depression','em-crises','gfc-2008','covid-2020','crisis-pattern']},
   {id:'dollar',num:'08',title:'The Dollar & the World',c:'pink',lessons:['reserve-currency','rise-of-dollar','bretton-woods','petrodollar','why-dollar','exorbitant-privilege']},
   {id:'banks',num:'09',title:'Commercial Banks: How They Operate',c:'green',lessons:['what-banks-do','bank-balance-sheet','bank-profit','credit-risk','bank-capital','bank-liquidity','payments','bank-oversight','selling-loans']},
-  {id:'centralbanks',num:'10',title:'Central Banks: How They Operate',c:'orange',lessons:['cb-roles','cb-balance-sheet','rate-corridor','open-market-ops','reserve-requirements','lolr-ops','fx-ops','qe-qt']},
+  {id:'centralbanks',num:'10',title:'Central Banks: How They Operate',c:'orange',lessons:['cb-roles','cb-balance-sheet','rate-corridor','open-market-ops','reserve-requirements','lolr-ops','fx-ops','japan-reserves','qe-qt']},
   {id:'frictions',num:'11',title:'Financial Frictions & Macro-Banking',c:'purple',lessons:['finance-premium','financial-accelerator','credit-spreads','bank-net-worth','credit-policy','bank-lending-channel','reversal-rate','procyclical-capital']},
   {id:'hetero',num:'12',title:'Heterogeneous Agents: Who Spends, Who Saves',c:'blue',lessons:['rep-agent','precautionary-saving','hand-to-mouth','hank','firm-dynamics','granularity','global-imbalances']}
 ];

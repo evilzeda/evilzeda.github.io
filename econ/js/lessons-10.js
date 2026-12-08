@@ -42,7 +42,7 @@ steps:[
  {k:'setup',t:'One balance sheet, the whole base',short:'Balance sheet',m:{m0:'$220B'},
   b:'The Central Bank of Nusa owns government bonds, foreign-currency reserves and gold, and some loans to banks. Its liabilities are special: <b>banknotes</b> and the <b>reserves</b> banks keep with it. Together those are base money (M0, lesson 3.3). It also holds the government’s account and has issued its own short-term securities to soak up spare cash.'},
  {k:'technique',t:'Creating base money',short:'Creation',
-  b:'When the central bank buys $5B of bonds from Bank Nusa, it pays by typing $5B into Bank Nusa’s reserve account. No money existed before; now it does. Selling bonds does the reverse and destroys reserves. This is the basic move behind open market operations (lesson 10.4) and QE (lesson 10.8).'},
+  b:'When the central bank buys $5B of bonds from Bank Nusa, it pays by typing $5B into Bank Nusa’s reserve account. No money existed before; now it does. Selling bonds does the reverse and destroys reserves. This is the basic move behind open market operations (lesson 10.4) and QE (lesson 10.9).'},
  {k:'insight',t:'FX operations change it too',short:'FX',
   b:'Buying foreign currency works the same way: when the central bank buys $2B of dollars from an exporter’s bank, it pays in new reserves. FX reserves go up on the asset side, base money on the liability side. Because notes pay no interest, the central bank earns <b>seigniorage</b> on the assets they fund, which usually goes to the treasury.'}
 ]});
@@ -165,6 +165,49 @@ steps:[
   b:'Buying rupiah from banks drains rupiah reserves, which would push money-market rates above the BI-Rate. To avoid tightening by accident, the central bank <b>sterilises</b>: it offsets the drain, for example by buying government bonds or issuing fewer SRBI. FX reserves fall, but domestic liquidity stays where policy wants it.'},
  {k:'history',t:'Triple intervention',short:'Triple',
   b:'Bank Indonesia acts in three markets at once: the <b>spot</b> FX market, <b>DNDF</b> (rupiah-settled forward contracts that let firms hedge without dollars changing hands) and the secondary <b>government bond</b> market, buying bonds when foreign investors sell. Together these calm the rupiah, bond yields and liquidity at the same time.'}
+]});
+
+/* ======================================================= case study: Japan's reserves, 2026 */
+const JR=[[0,1359.4],[1,1369.8],[3,1410.7],[4,1374.7],[5,1383.0],[6,1305.9],[7,1287.5],[8,1287.1],[9,1207.5],[10,1178.4],[11,1179.1]],JRN=[12,1168.4];
+const JMO=['Nov 25','Dec','Jan 26','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'];
+ML.add({id:'japan-reserves',title:'Case Study: Japan’s Shrinking Reserves (2026)',min:11,lvl:'Intermediate',
+sub:'Japan holds one of the largest piles of foreign reserves in the world. In 2026 it spent record sums defending the yen, and reserves fell from about $1.4 trillion to under $1.2 trillion. What reserves are made of, why they move even when nobody intervenes, and how much is enough.',
+keys:'japan foreign exchange reserves yen intervention ministry of finance bank of japan 2026 record intervention joint intervention united states treasuries gold SDR IMF reserve position valuation effect settlement reserve adequacy carry trade',
+learn:['What a country’s reserves are made of','Japan’s 2026 yen defence','Why reserves change without intervention','How much is enough'],
+cheat:['Reserves = foreign-currency securities (mostly US Treasuries) + deposits + gold + SDRs + IMF reserve position.','In Japan the <b>Ministry of Finance</b> decides intervention and owns the reserves; the <b>Bank of Japan</b> executes the trades as its agent.','2026: ¥11.7T spent Apr 28–May 27, then a record ¥15.4T Jul 30–Aug 3, incl. ¥7.98T on Jul 30 alone and a joint operation with the US on Jul 31 (first since 1998).','Reserve change = intervention + <b>valuation</b> (gold price, bond prices, non-dollar currencies) + interest earned. Trades settle two days later, so they can land in the next month.','Japan is in no danger of running out; the limit is that selling dollars cannot cancel a wide US–Japan interest-rate gap for long.'],
+met:[['res','Japan reserves','bank'],['int','Intervention','dollar']],
+hero:1,
+draw(si,g){
+  if(si===0){const rows=[['Foreign securities',834.6,'blue','mostly US Treasuries'],['Deposits',150.7,'green','at foreign central banks & BIS'],['Gold',106.4,'yellow','27.2 million troy ounces'],['SDRs',60.6,'purple','IMF reserve asset'],['Other',15.7,'gray',''],['IMF reserve position',11.2,'orange','']];
+    const P=g.plot({x:240,y:60,w:420,h:300,xr:[0,900],yr:[0,6],nx:9,ny:6,title:'Japan’s reserves, end of October 2026 ($ billion)'});
+    let o=P.svg;rows.forEach(([l,v,c,n],i)=>{const y0=P.sy(5.8-i),y1=P.sy(5.2-i);o+=g.R(P.sx(0),y0,P.sx(v)-P.sx(0),y1-y0,{rx:4,fill:'var(--'+c+')',stroke:'var(--edge)',sw:1})+g.T(P.x-8,(y0+y1)/2+4,l,{a:'end',cls:'b'})+g.T(P.sx(v)+8,(y0+y1)/2+4,'$'+v.toFixed(0)+'B'+(n?'  · '+n:''),{cls:'m'});});
+    return o+g.pill(450,395,'Total ≈ $1,179 billion','blue');}
+  if(si===1||si===3){const P=g.plot({x:80,y:40,w:si===3?480:640,h:320,xr:[0,12],yr:[1100,1450],nx:12,ny:7,title:'Japan official reserve assets ($ billion, month-end)'});
+    let o=P.svg+g.band(P,5,6.2,'red','¥11.7T sold',{ly:12})+g.band(P,8,9.1,'red','¥15.4T sold',{ly:12})+P.line(JR,'blue',{w:3})+P.line([JR[JR.length-1],JRN],'blue',{w:3,cls:'dash'})+P.pts(JR.map(([x,y])=>({x,y,c:'blue'})),4)+P.pts([{x:JRN[0],y:JRN[1],c:'orange'}],5);
+    JMO.forEach((m,i)=>{if(i%2===0||i===12)o+=g.T(P.sx(i),P.y+P.h+14,m,{a:'middle',cls:'m',size:10})});
+    for(let v=1100;v<=1450;v+=50)o+=g.T(P.x-6,P.sy(v)+3,v,{a:'end',cls:'m'});
+    o+=g.T(P.sx(12)-4,P.sy(1168)+20,'Nov: $1,168B (reported)',{a:'end',cls:'b',c:'orange'})+g.T(P.sx(3)+8,P.sy(1410.7)-8,'Feb peak ≈ $1,411B',{cls:'b'});
+    if(si===3)o+=g.panel(590,80,'How much is enough?',['Japan: still among the','  world’s largest holders','each record round used','  ~5–7% of the pile','limit = rate gap, not','  running out'],'green',{w:220});
+    return o;}
+  return g.table(70,60,[{t:'Month (2026)',w:120,a:'l'},{t:'Intervention',w:240,a:'l'},{t:'Reserves change',w:150},{t:'Why it differs',w:270,a:'l'}],[
+    {c:['May','¥11.7T (≈ $74B), Apr 28–May 27','−$77B','plus valuation losses']},
+    {c:['July','¥13.5T traded Jul 30–31','−$0.4B','trades settle 2 days later → August'],tone:'orange'},
+    {c:['August','¥1.9T on Aug 3 + July trades settling','−$80B (record)','both rounds land here'],tone:'red'},
+    {c:['September','none','−$29B','valuation and other changes']},
+    {c:['October','none','+$0.7B','securities up, gold −$7B (price)'],tone:'green'},
+    {c:['November','none reported','−$10.7B (reported)','gold −$7.1B, securities down']}],{rh:42})
+    +g.panel(130,378,'Reserve change =',['intervention  +  valuation (gold, bond prices, euro etc.)  +  interest earned'],'blue',{w:600});
+},
+steps:[
+ {k:'setup',t:'What reserves are made of',short:'The pile',m:{res:'$1,179B (Oct 2026)'},
+  b:'A country’s official reserves are the foreign assets its authorities can use at short notice. At the end of October 2026 Japan held about <b>$1,179 billion</b>: about $835 billion of foreign securities (mostly US Treasuries), $151 billion of deposits at other central banks and the BIS, $106 billion of gold (27.2 million troy ounces), $61 billion of SDRs and smaller IMF and other items. In Japan the <b>Ministry of Finance</b> owns the reserves and decides on intervention; the <b>Bank of Japan</b> carries out the trades for it.'},
+ {k:'history',t:'The 2026 yen defence',short:'Intervention',m:{int:'¥11.7T + ¥15.4T'},
+  b:'The yen slid toward <b>164</b> per dollar, a four-decade low, because Japanese interest rates stayed far below US rates and investors borrowed cheap yen to invest elsewhere. Tokyo sold dollars and bought yen: a record <b>¥11.7 trillion</b> (about $74 billion) between 28 April and 27 May, then <b>¥15.4 trillion</b> (about $97 billion) on 30–31 July and 3 August, including ¥7.98 trillion on 30 July alone, the biggest single day ever. On 31 July the United States joined in, the first joint yen operation since 1998. Reserves fell from about $1.41 trillion in February to $1.18 trillion by September.',
+  ch:['Same mechanics as Bank Indonesia selling dollars (lesson 10.7), on a far bigger scale']},
+ {k:'math',t:'Why the numbers don’t match',short:'Valuation',m:{res:'Nov: −$10.7B (reported)'},
+  b:'Reserves don’t move one-for-one with intervention. First, FX trades <b>settle two days later</b>, so the 30–31 July operations show up in August, which is why July barely moved and August fell a record $80 billion. Second, reserves are marked to market: when <b>gold</b> or bond prices fall, or the euro weakens against the dollar, the dollar value of the pile drops with no trade at all. Gold has been the swing factor lately: down about $7 billion in October on the same 27.2 million ounces, and, by the reported November figures, down another $7.1 billion, most of that month’s $10.7 billion fall.'},
+ {k:'insight',t:'How much is enough?',short:'Adequacy',
+  b:'For Indonesia the usual test is import cover (lesson 10.7) and having enough to repay short-term dollar debt, because running out is what turned 1997 into a crisis (lesson 7.7). Japan is different: it borrows in its own currency, is a large net creditor to the world, and even after 2026 still holds well over $1 trillion, with access to a Fed facility that lends dollars against Treasuries instead of selling them. Its real limit is that each round of selling dollars only buys time while the interest-rate gap that weakens the yen remains. That is why intervention works best alongside a change in interest rates.'}
 ]});
 
 /* ======================================================= QE / QT mechanics */
