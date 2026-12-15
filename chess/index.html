@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Master Plan · learn chess plans from master games · evilzeda</title>
-<meta name="description" content="Master Plan: learn chess plans from annotated master games, find the winning moves yourself, study openings, and play a coach that explains your mistakes and its own moves.">
+<title>Royal Gambit · learn chess plans from master games · evilzeda</title>
+<meta name="description" content="Royal Gambit: learn chess plans from annotated master games, find the winning moves yourself, study openings, and play a coach that explains your mistakes and its own moves.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' stroke='%2337352f' stroke-width='6' stroke-linejoin='round' fill='%23edf3ec'><path d='M34 73c0-12 6-18 12-24 2-2 2-4 1-6-4 5-10 7-15 8-3 5-9 6-12 3-3-2-3-6-1-9l11-17c1-4 4-7 8-9l1-9 8 6c17 1 29 14 29 33 0 10-2 17-3 24z'/><path d='M28 73h47c4 0 6 3 6 7v8H22v-8c0-4 2-7 6-7z'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -255,6 +255,65 @@ td small{color:var(--mute);font-size:11px;margin-left:6px;white-space:nowrap}.rs
 .dots{display:flex;gap:5px;padding:4px 0}.dots i{width:7px;height:7px;border-radius:50%;background:var(--green);animation:bl 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes bl{50%{opacity:.2}}
 
+/* ---------------- coach: setup screen ---------------- */
+.setupg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,450px);gap:clamp(24px,4vw,56px);align-items:center;max-width:1120px;margin:0 auto;padding:clamp(18px,3vw,40px) 20px 40px}
+.sbd .board{box-shadow:6px 6px 0 var(--ink)}
+.sbd-cap{color:var(--mute);font-size:12px;margin:14px 0 0;text-align:center}
+.sform h1.big{font-size:clamp(32px,4vw,48px);letter-spacing:-.04em;line-height:1.05;margin:0 0 12px}
+.sform h1 mark{background:linear-gradient(transparent 58%,var(--green-bg) 58%);color:inherit;padding:0 3px}
+.sform .lead{margin-bottom:20px}
+.sform .fl{margin-bottom:16px}.sform .fl>span{font-size:12.5px}
+.seg.big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg.big.lv{grid-template-columns:repeat(5,1fr)}
+.seg.big button{min-height:46px;justify-content:center;font-size:13px;flex-direction:row;padding:0 6px}
+.seg.big.lv button{flex-direction:column;gap:0;line-height:1.2;font-size:11.5px;padding:4px}
+.seg.big.lv small{font-weight:500;color:var(--mute);font-size:10.5px}
+.seg.big .pc{width:22px;height:22px}
+.dice{width:20px;height:20px;border:1.4px solid currentColor;border-radius:5px;display:grid;place-items:center;font-size:11px;font-weight:800}
+.chk{display:flex;gap:10px;align-items:center;margin:2px 0 12px;font-size:13px;cursor:pointer;line-height:1.4}
+.chk input{width:18px;height:18px;accent-color:var(--green);flex:none;margin:0}
+.btn.xl{width:100%;min-height:50px;justify-content:center;font-size:15px;margin-top:6px}
+.btn.pri.xl{background:var(--ink);color:var(--bg);box-shadow:3px 3px 0 var(--green)}
+.btn.pri.xl:hover{opacity:.92}
+.btn.xl+.btn.xl{margin-top:12px}
+/* ---------------- coach: game screen ---------------- */
+.ghead{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:2px 4px}
+.ghead h1{font-size:clamp(19px,2.3vw,27px);margin:0}
+.who{display:flex;align-items:center;gap:0}.who small{color:var(--mute);font-weight:500;margin-left:8px}
+.tomove{width:8px;height:8px;border-radius:50%;background:var(--green);margin-left:9px;animation:bl 1.2s infinite}
+.cap{display:flex;align-items:center;min-height:20px;flex-wrap:wrap;justify-content:flex-end}.cap .pc{width:18px;height:18px;margin-left:-6px}.cap .pc:first-child{margin-left:0}
+.cap em{font-style:normal;margin-left:8px;font-size:12px;color:var(--mute);font-weight:700}
+.bwrap.bar{grid-template-columns:20px minmax(0,1fr)}
+.ebar b{position:absolute;left:0;right:0;text-align:center;font-size:8.5px;font-weight:800;z-index:1;letter-spacing:-.04em}
+.ebar b.lo{bottom:4px}.ebar b.hi{top:4px}.ebar b.w{color:#37352f}.ebar b.b{color:#fff}
+.bnav .btn.sm{min-height:36px}.bnav .btn.on{background:var(--red-bg)}
+#tm{justify-content:flex-end;font-size:12px}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cb{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 11px;border:1.4px solid var(--line2);border-radius:9px;font-weight:600;font-size:12.5px;text-align:left;background:var(--bg);transition:transform .1s}
+.cb:hover:not(:disabled){border-color:var(--ink);background:var(--hover);transform:translate(-1px,-1px)}
+.cb.on{border-color:var(--ink);background:var(--yellow-bg);box-shadow:2px 2px 0 var(--ink)}
+.cb:disabled{opacity:.45;cursor:default}.cb kbd{margin-left:auto}
+.ins{border:1.4px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}.ins h2{font-size:17px;margin:6px 0 8px;font-weight:800}.ins .tb{height:26px;min-width:26px}
+.h-warn{fill:rgba(212,76,71,.5)}.h-win{fill:rgba(68,131,97,.55)}.h-loose{fill:rgba(203,145,47,.45)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid var(--ink);vertical-align:-1px;margin:0 3px 0 6px}.sw.warn{background:rgba(212,76,71,.6)}.sw.win{background:rgba(68,131,97,.65)}.sw.loose{background:rgba(203,145,47,.55)}
+.dl{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:5px}
+.dl li{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border-radius:8px;font-size:12.5px;line-height:1.45}
+.dl li .i{margin-top:2px}.dl li.w{background:var(--red-bg)}.dl li.g{background:var(--green-bg)}.dl li.y{background:var(--yellow-bg)}.dl li.ok{color:var(--mute);background:var(--soft)}.dl li.ok .i{color:var(--green)}
+.dl li button{text-align:left;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.bv{line-height:1.6;margin:0 0 10px}.bv b{font-size:15px}
+.ft{font-size:12px}.ft td,.ft th{padding:5px 4px}.ft td.n{text-align:center;width:44px;color:var(--mute)}.ft td.n.up{color:var(--ink);font-weight:800}
+.fbar{display:flex;height:9px;border-radius:5px;overflow:hidden;border:1.2px solid var(--ink);min-width:80px}.fbar i{background:var(--green);transition:flex .4s}.fbar u{background:var(--line2)}
+.cand{display:flex;flex-direction:column;gap:6px}.cand>div{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line2);border-radius:8px}
+.cand b{min-width:52px}.cand p{margin:0;flex:1;font-size:12.5px;color:var(--mute);line-height:1.45}.cand .ev{font-weight:700;font-size:12px}
+.qz{margin-top:12px;padding:10px 12px;border:1.4px solid var(--ink);border-radius:9px;background:var(--purple-bg);box-shadow:2px 2px 0 var(--ink)}
+.qz .qh{display:flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.06em;margin-bottom:4px}.qz p{margin:0}.qz .row{margin-top:8px}.qz .qa{margin-top:8px;font-weight:600}
+.qz button.right{background:var(--green-bg);border-color:var(--ink)}.qz button.wrong{background:var(--red-bg);text-decoration:line-through}.qz button:disabled{cursor:default}
+.acc{height:10px;border:1.2px solid var(--ink);border-radius:5px;overflow:hidden;margin:2px 0 12px;background:var(--red-bg)}.acc i{display:block;height:100%;background:var(--green)}
+.skel i{display:block;height:12px;border-radius:6px;background:var(--gray-bg);margin:9px 0;animation:bl 1.2s infinite}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}#cf i{position:absolute;top:-16px;width:9px;height:14px;border:1px solid var(--ink);border-radius:2px;animation:fall 2s cubic-bezier(.25,.6,.45,1) forwards}
+@keyframes fall{to{transform:translate(var(--dx),108vh) rotate(var(--r))}}
+@media (max-width:860px){.setupg{grid-template-columns:minmax(0,1fr)}.sbd{max-width:420px;width:100%;margin:0 auto}}
+@media (max-width:640px){.seg.big.lv{grid-template-columns:repeat(3,1fr)}.cb kbd,#tm label{display:none}.bnav{flex-wrap:wrap}.bnav .sp{display:none}.bnav .btn.sm{flex:1 1 auto;justify-content:center;padding:0 6px}}
 /* ---------------- responsive ---------------- */
 @media (min-width:981px){.app.two .right{position:sticky;top:66px;max-height:calc(100vh - 80px);overflow-y:auto;scrollbar-width:thin;padding-right:2px}.app.two .right>*{flex:none}}
 @media (max-width:980px){

@@ -1,4 +1,4 @@
-/* Master Plan · openings. why: what each move is for. w / b: plans as [text, arrows] */
+/* Royal Gambit · openings. why: what each move is for. w / b: plans as [text, arrows] */
 MP.openings = [
 { id: "italian", name: "Italian Game", g: "1.e4 e5", pgn: "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6", sum: "Bishops aim at f7 and f2. Both sides develop first and argue about the centre later.",
   why: { "2.Nf3": "Develops and attacks e5 in one move.", "2...Nc6": "Develops and defends e5.", "3.Bc4": "The bishop looks at f7, which only the king protects.", "4.c3": "Prepares d4, so White can build a full pawn centre.", "5.d3": "The calm version. White keeps the tension and plans a slow build-up." },

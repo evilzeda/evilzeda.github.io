@@ -1,4 +1,4 @@
-/* Master Plan · router and pages */
+/* Royal Gambit · router and pages */
 (function () {
   const { $, $$, esc, i } = MP, app = () => $("#app");
   let page = null; /* { keys(e), leave() } of the page on screen */
@@ -36,7 +36,7 @@
     return `<a class="gcard" href="#/game/${g.id}">${MP.mini(p[k].fen, g.side)}<span class="gt"><em>${g.y} · ${esc(g.e)}</em><b>${esc(g.w)} – ${esc(g.b)}</b><small>${esc(g.sum)}</small><span class="chip c-green">${esc(g.plan)}</span></span></a>`;
   };
   const playLink = (fen, side, title, pgn) => `#/play?fen=${encodeURIComponent(fen)}&side=${side}&title=${encodeURIComponent(title || "")}` + (pgn ? "&line=" + pgn : "");
-  const foot = () => `<footer class="foot card"><div><b>Master Plan</b><p>Explanations come from board rules, Stockfish and hand-written notes. No language model is running here, and nothing leaves your browser.</p></div><nav><a href="#/play">Play the coach</a><a href="#/games">Master games</a><a href="#/openings">Openings</a><a href="../">evilzeda</a></nav><p class="cred">Games: <a href="https://www.pgnmentor.com/files.html" target="_blank" rel="noopener">PGN Mentor</a>, with the 2023 and 2024 title matches from <a href="https://theweekinchess.com/" target="_blank" rel="noopener">The Week in Chess</a>. Engine: <a href="https://github.com/niklasf/stockfish.js" target="_blank" rel="noopener">Stockfish.js 10</a> (GPL-3.0). Rules: <a href="https://github.com/jhlywa/chess.js" target="_blank" rel="noopener">chess.js</a> (BSD-2). Opening names: <a href="https://github.com/lichess-org/chess-openings" target="_blank" rel="noopener">lichess-org/chess-openings</a> (CC0).</p></footer>`;
+  const foot = () => `<footer class="foot card"><div><b>Royal Gambit</b><p>Explanations come from board rules, Stockfish and hand-written notes. No language model is running here, and nothing leaves your browser.</p></div><nav><a href="#/play">Play the coach</a><a href="#/games">Master games</a><a href="#/openings">Openings</a><a href="../">evilzeda</a></nav><p class="cred">Games: <a href="https://www.pgnmentor.com/files.html" target="_blank" rel="noopener">PGN Mentor</a>, with the 2023 and 2024 title matches from <a href="https://theweekinchess.com/" target="_blank" rel="noopener">The Week in Chess</a>. Engine: <a href="https://github.com/niklasf/stockfish.js" target="_blank" rel="noopener">Stockfish.js 10</a> (GPL-3.0). Rules: <a href="https://github.com/jhlywa/chess.js" target="_blank" rel="noopener">chess.js</a> (BSD-2). Opening names: <a href="https://github.com/lichess-org/chess-openings" target="_blank" rel="noopener">lichess-org/chess-openings</a> (CC0).</p></footer>`;
 
   /* ---------------- home ---------------- */
   function home() {
@@ -49,17 +49,17 @@
       { k: at("24...Bxe4+"), t: "Take the diagonal.", b: "White took the rook too. Now the bishop gets to e4 with check, and the king in the corner has nowhere to go.", a: ["e4h1"] },
       { k: at("25...Rh3"), t: "One quiet move.", b: "White’s queen is pinned to the king. Rxh2 mate is next and nothing can stop it. White resigned here.", a: ["h3h2"], end: 1 }
     ];
-    document.title = "Master Plan · learn chess plans from master games · evilzeda";
+    document.title = "Royal Gambit · learn chess plans from master games · evilzeda";
     app().innerHTML = `<section class="story" id="story" style="--n:${S.length}"><div class="stick">
       <div class="panes">
-        <div class="pane hero on" data-s="0"><div class="h-bar">${["orange", "yellow", "green", "blue", "purple"].map((c, n) => `<i style="background:var(--${c}-bg);animation-delay:${n * .08}s"></i>`).join("")}</div><h1 class="h-title">Master <mark>Plan</mark></h1><p class="h-sub">Learn the plan behind the move.</p><p class="h-tag">See how champions won their best games, then try the same ideas against a coach who stops you when you slip and tells you why.</p><div class="h-btns"><a class="btn pri" href="#/play"><span>Play the coach</span>${i("arrow")}</a><a class="btn" href="#/games">Open a master game</a></div><p class="h-cue">Scroll to play through a game from 1907</p></div>
+        <div class="pane hero on" data-s="0"><div class="h-bar">${["orange", "yellow", "green", "blue", "purple"].map((c, n) => `<i style="background:var(--${c}-bg);animation-delay:${n * .08}s"></i>`).join("")}</div><h1 class="h-title">Royal <mark>Gambit</mark></h1><p class="h-sub">Learn the plan behind the move.</p><p class="h-tag">See how champions won their best games, then try the same ideas against a coach who stops you when you slip and tells you why.</p><div class="h-btns"><a class="btn pri" href="#/play"><span>Play your coach</span>${i("arrow")}</a><a class="btn" href="#/games">Open a master game</a></div><p class="h-cue">Scroll to play through a game from 1907</p></div>
         ${S.slice(1).map((s, n) => `<div class="pane" data-s="${n + 1}" aria-hidden="true"><p class="crumbs">Rotlewi vs Rubinstein, Łódź 1907${n ? ` · <b>${esc(MP.num(p[s.k - 1].fen) + p[s.k].san)}</b>` : ""}</p><h2>${s.t}</h2><p>${s.b}</p>${s.end ? `<div class="h-btns"><a class="btn pri" href="#/game/rubinstein-1907?drill=1"><span>Find these moves yourself</span>${i("arrow")}</a></div>` : ""}</div>`).join("")}
       </div>
       <div class="hb"><div id="hb"></div></div>
       <div class="pips" aria-hidden="true">${S.map(() => "<i></i>").join("")}</div>
     </div></section>
     <div class="wrap">
-      <section class="sec two"><div><h2>A coach that says why</h2><p class="lead">Make a move that loses something and the coach stops the game, shows what your opponent would do, and lets you take it back. When the coach moves, you read the reason and the follow-up.</p><p class="lead">Pick one of five levels, start from any opening or from a famous position, and ask for a hint in three sizes: an idea, a piece, or the move.</p><a class="btn pri fit" href="#/play"><span>Play the coach</span>${i("arrow")}</a></div>
+      <section class="sec two"><div><h2>A coach that says why</h2><p class="lead">Make a move that loses something and the coach stops the game, shows what your opponent would do, and lets you take it back. When the coach moves, you read the reason and the follow-up.</p><p class="lead">Pick your colour and one of five levels, start from any opening or a famous position, and press a button any time: <b>Give me a hint</b>, <b>What's in danger?</b>, <b>Show me plans</b> or <b>Who's better?</b> The coach also quizzes you on its threats and asks you to find the strong move when there is one.</p><a class="btn pri fit" href="#/play"><span>Play your coach</span>${i("arrow")}</a></div>
       <div class="demo card"><div id="demo"></div><div class="stop"><div class="sc-h"><span>COACH</span><span class="kind c-red">STOP</span></div><b>Hold on. 4.Ng5 loses a piece.</b><p>The knight on g5 can be taken. After 4...Qxg5 you are down a piece compared with now.</p><div class="row"><span class="btn sm">${i("undo", 13)}Take it back</span><span class="btn sm">${i("eye", 13)}Show me</span></div></div></div></section>
       <section class="sec"><h2>${MP.idx.total.toLocaleString("en")} games by the players worth copying</h2><p class="lead">${MP.games.length} of them have notes on the plan and a drill where you find the winning moves. Start here:</p><div class="ggrid">${["morphy-1858", "kasparov-1985", "petrosian-1966", "carlsen-2016"].map(x => gCard(featured(x))).join("")}</div><a class="btn fit" href="#/games">All annotated games ${i("arrow")}</a></section>
       <section class="sec"><h2>Follow one player</h2><p class="lead">Reading many games by one person is the fastest way to pick up how they think.</p><div class="pl">${MP.idx.players.slice().reverse().map(x => `<a href="#/games/${x[0]}"><b>${esc(x[1])}</b><small>${x[3].toLocaleString("en")} games</small></a>`).join("")}<a class="wc" href="#/games/matches"><b>World title matches</b><small>1886–2024 · ${MP.idx.matches} games</small></a></div></section>
@@ -81,7 +81,7 @@
 
   /* ---------------- games index ---------------- */
   function games() {
-    document.title = "Master games · Master Plan";
+    document.title = "Master games · Royal Gambit";
     const dr = MP.get("drill", {});
     app().innerHTML = `<div class="wrap pg"><header class="ph"><h1>Master games</h1><p class="lead">Each annotated game teaches one plan. Read it first, then press <b>Find the moves</b> and play the winner’s side.</p></header>
       <div class="ggrid">${MP.games.slice().sort((a, b) => a.y - b.y).map(g => gCard(g).replace("</em>", dr[g.id] ? ` · drill ${dr[g.id][0]}/${dr[g.id][1]}</em>` : "</em>")).join("")}</div>
@@ -93,7 +93,7 @@
   /* ---------------- one library ---------------- */
   function library(id, q) {
     const P = MP.idx.players.find(x => x[0] === id), M = id === "matches"; if (!P && !M) return lost();
-    const title = M ? "World championship matches" : P[1]; document.title = title + " · Master Plan";
+    const title = M ? "World championship matches" : P[1]; document.title = title + " · Royal Gambit";
     app().innerHTML = `<div class="wrap pg"><header class="ph"><p class="crumbs"><a href="#/games">Master games</a><span>/</span>${esc(title)}</p><h1>${esc(title)}</h1></header><div id="lb" class="card pad"><p class="empty">Loading games…</p></div>${foot()}</div>`;
     MP.getLib(id).then(L => {
       if (!$("#lb")) return;
@@ -121,7 +121,7 @@
   }
   function opName(g) { if (g._o == null) { const f = MP.replay(MP.decode(g.m).slice(0, 20)).map(x => x.fen), n = MP.lineName(f); g._o = n ? n[1].split(",")[0] : g.c; } return g._o; }
   const fail = e => { console.error(e); const b = $("#lb") || app(); b.innerHTML = `<p class="empty">This file could not be loaded. Check the connection and reload the page.</p>`; };
-  const lost = () => { document.title = "Not found · Master Plan"; app().innerHTML = `<div class="wrap pg"><h1>Nothing on this square</h1><p class="lead">That page does not exist. <a class="u" href="#/games">Go to master games</a>.</p></div>`; };
+  const lost = () => { document.title = "Not found · Royal Gambit"; app().innerHTML = `<div class="wrap pg"><h1>Nothing on this square</h1><p class="lead">That page does not exist. <a class="u" href="#/games">Go to master games</a>.</p></div>`; };
 
   /* ---------------- game viewer and drill ---------------- */
   function game(id, n, q) {
@@ -134,7 +134,7 @@
     }).catch(fail);
   }
   function viewer(G, q) {
-    document.title = `${G.w} – ${G.b}, ${G.y} · Master Plan`;
+    document.title = `${G.w} – ${G.b}, ${G.y} · Royal Gambit`;
     const N = G.pl.length - 1, marks = {}; G.notes.forEach(x => marks[x.k] = x.kind);
     let cur = 0, timer = null, eng = false, D = null, token = 0;
     const at = {}; G.notes.forEach((x, k) => at[x.k] = k);
@@ -250,13 +250,13 @@
   const oPlies = o => { if (!o._p) { const c = new Chess(); o.pgn.split(" ").forEach(s => c.move(s)); o._p = MP.replay(c.history()); o._at = {}; o._p.forEach((x, k) => { if (k) o._at[MP.num(o._p[k - 1].fen) + x.san] = k; }); } return o._p; };
   function oCard(o) { const p = oPlies(o); return `<a class="gcard" href="#/opening/${o.id}">${MP.mini(p[Math.min(p.length - 1, 10)].fen)}<span class="gt"><b>${esc(o.name)}</b><small>${esc(o.sum)}</small></span></a>`; }
   function openings() {
-    document.title = "Openings · Master Plan"; const gs = [...new Set(MP.openings.map(o => o.g))];
+    document.title = "Openings · Royal Gambit"; const gs = [...new Set(MP.openings.map(o => o.g))];
     app().innerHTML = `<div class="wrap pg"><header class="ph row sb"><div><h1>Openings</h1><p class="lead">What each move is for, and what both sides want once the opening is over.</p></div><a class="btn pri fit" href="#/explorer"><span>Open the explorer</span>${i("open")}</a></header>${gs.map(g => `<section class="sec tight"><h2>${esc(g)}</h2><div class="ogrid">${MP.openings.filter(o => o.g === g).map(oCard).join("")}</div></section>`).join("")}${foot()}</div>`;
   }
   function explorer(o, q) {
     const base = o ? oPlies(o) : MP.replay(q.get("m") ? MP.decode(q.get("m")) : []);
     let pl = base.slice(), cur = o ? 0 : pl.length - 1, hl = null;
-    document.title = (o ? o.name : "Opening explorer") + " · Master Plan";
+    document.title = (o ? o.name : "Opening explorer") + " · Royal Gambit";
     app().innerHTML = `<div class="app two"><main class="center"><header class="card lhead"><p class="crumbs"><a href="#/openings">Openings</a><span>/</span>${o ? esc(o.g) : "Explorer"}</p><h1>${o ? esc(o.name) : "Opening explorer"}</h1><p class="sub">${o ? esc(o.sum) : `Play any move. The table shows what happened next in ${MP.idx.total.toLocaleString("en")} master games.`}</p></header>
       <section class="card bcard"><div class="opn" id="on" role="status"></div><div class="bwrap"><div id="bd"></div></div>${navBtns().replace(/<button class="tb wide".*?<\/button>/, "")}</section></main>
       <aside class="right"><section class="card stepcard" id="why" aria-live="polite"></section>${o ? `<section class="card pad plans"><div class="lt">WHITE WANTS</div>${plans(o.w, "w")}<div class="lt">BLACK WANTS</div>${plans(o.b, "b")}<div class="tip">${i("warn")}<div><b>Watch out</b>${esc(o.watch)}</div></div></section>` : ""}<section class="card pad"><div class="lt">MASTERS PLAYED</div><div id="bk"></div></section><section class="card pad"><div class="lt">LINE</div><div class="moves short" id="mv"></div><div class="row"><a class="btn sm" id="pf">${i("coach", 13)}Play it against the coach</a>${o ? `<button class="btn sm" data-x="reset">${i("undo", 13)}Main line</button>` : ""}</div><label class="ffl">See games with this line by <select id="who"><option value="">choose a player</option><option value="matches">World title matches</option>${MP.idx.players.map(x => `<option value="${x[0]}">${esc(x[1])}</option>`).join("")}</select></label></section></aside></div>`;
@@ -293,9 +293,9 @@
   }
 
   /* ---------------- router ---------------- */
-  const NAV = [["#/play", "coach", "Coach"], ["#/games", "games", "Master games"], ["#/openings", "open", "Openings"]];
+  const NAV = [["#/play", "coach", "Play your coach"], ["#/games", "games", "Master games"], ["#/openings", "open", "Openings"]];
   function shell() {
-    document.body.insertAdjacentHTML("afterbegin", `<a class="skip" href="#app" onclick="event.preventDefault();document.getElementById('app').focus()">Skip to content</a><header class="top"><a class="brand" href="#/" aria-label="Master Plan home"><span class="logo">${MP.piece("n", "w")}</span><span>Master <mark>Plan</mark></span></a><nav class="tabs" aria-label="Main">${NAV.map(n => `<a href="${n[0]}">${i(n[1])}<span>${n[2]}</span></a>`).join("")}</nav><span class="sp"></span><button class="tb" id="th" aria-label="Switch light and dark theme">${i("moon")}</button><a class="tb back" href="../" aria-label="Back to evilzeda">${i("globe")}<span>evilzeda</span></a></header><main id="app" tabindex="-1"></main>`);
+    document.body.insertAdjacentHTML("afterbegin", `<a class="skip" href="#app" onclick="event.preventDefault();document.getElementById('app').focus()">Skip to content</a><header class="top"><a class="brand" href="#/" aria-label="Royal Gambit home"><span class="logo">${MP.piece("n", "w")}</span><span>Royal <mark>Gambit</mark></span></a><nav class="tabs" aria-label="Main">${NAV.map(n => `<a href="${n[0]}">${i(n[1])}<span>${n[2]}</span></a>`).join("")}</nav><span class="sp"></span><button class="tb" id="th" aria-label="Switch light and dark theme">${i("moon")}</button><a class="tb back" href="../" aria-label="Back to evilzeda">${i("globe")}<span>evilzeda</span></a></header><main id="app" tabindex="-1"></main>`);
     $("#th").onclick = () => MP.theme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
   }
   function route() {

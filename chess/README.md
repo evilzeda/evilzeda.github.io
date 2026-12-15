@@ -1,4 +1,6 @@
-# Master Plan
+# Royal Gambit
+
+(Formerly "Master Plan".)
 
 Learn the plan behind the move: annotated master games, a "find the moves" drill, openings explained as plans, and a coach to play against. It shares the look of `../ml-llm` (Notion palette, light and dark) and is plain HTML/JS with no build step. It also works when `index.html` is opened straight from disk.
 

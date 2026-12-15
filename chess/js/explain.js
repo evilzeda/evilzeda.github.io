@@ -1,4 +1,4 @@
-/* Master Plan · turns engine lines into plain sentences. No language model: board facts and rules only. */
+/* Royal Gambit · turns engine lines into plain sentences. No language model: board facts and rules only. */
 (function () {
   const V = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }, N = MP.PN, ot = c => c === "w" ? "b" : "w";
   const load = f => new Chess(f);

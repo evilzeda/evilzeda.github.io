@@ -1,4 +1,4 @@
-/* Master Plan · shared helpers: data loading, position keys, storage, icons, theme */
+/* Royal Gambit · shared helpers: data loading, position keys, storage, icons, theme */
 window.MP = (function () {
   const MP = {};
   /* ---------- tiny DOM helpers ---------- */

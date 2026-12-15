@@ -1,4 +1,4 @@
-/* Master Plan · the board: hand-drawn SVG pieces, drag or tap to move, arrows, highlights */
+/* Royal Gambit · the board: hand-drawn SVG pieces, drag or tap to move, arrows, highlights */
 (function () {
   const NS = "http://www.w3.org/2000/svg";
   /* Every piece is drawn on a 100 × 100 square. .f = body fill, .d = detail line, .o = detail fill */

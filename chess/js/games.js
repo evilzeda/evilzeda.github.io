@@ -1,4 +1,4 @@
-/* Master Plan · annotated games. Notes are written for this site and were checked with Stockfish.
+/* Royal Gambit · annotated games. Notes are written for this site and were checked with Stockfish.
    note: [move, kind, title, text, arrows?]  `from` = first move of the "find the moves" drill */
 MP.games = [
 { id: "rubinstein-1907", w: "Georg Rotlewi", b: "Akiba Rubinstein", y: 1907, e: "Łódź", r: "0", side: "b", plan: "Sacrifice to open lines", from: "19...Bb6+",

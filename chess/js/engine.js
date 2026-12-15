@@ -1,4 +1,4 @@
-/* Master Plan · Stockfish in a Web Worker. Scores are always from White's point of view. */
+/* Royal Gambit · Stockfish in a Web Worker. Scores are always from White's point of view. */
 (function () {
   let w, ready, cur = null, q = [];
   function boot() {
