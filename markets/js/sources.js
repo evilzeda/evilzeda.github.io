@@ -96,6 +96,11 @@ ML.src={
  'pm-accuracy':[W('Brier score','Brier_score'),W('Scoring rule','Scoring_rule'),W('Calibration (statistics)','Calibration_(statistics)'),WZ],
  'pm-regulation':[['Elections Betting Pays Off, For Now: Implications for Future Event Contracts','https://www.clearygottlieb.com/news-and-insights/publication-listing/elections-betting-pays-off-for-now-implications-for-future-event-contracts','Cleary Gottlieb'],['Prediction Markets Litigation Tracker','https://www.foley.com/?p=130779','Foley & Lardner'],['Polymarket to return to U.S. after acquisition (Jul 2025)','https://axios.com/2025/07/21/prediction-market-polymarket-us','Axios'],W('Kalshi','Kalshi')],
  'pm-hedging':[W('Hedge (finance)','Hedge_(finance)'),W('Kelly criterion','Kelly_criterion'),W('Diversification (finance)','Diversification_(finance)')],
+ 'bond-pricing':[W('Bond valuation','Bond_valuation'),W('Yield to maturity','Yield_to_maturity'),W('Accrued interest','Accrued_interest'),W('Clean price','Clean_price')],
+ 'forward-rates':[W('Forward rate','Forward_rate'),W('Bootstrapping (finance)','Bootstrapping_(finance)'),W('Yield curve','Yield_curve')],
+ 'term-premium':[['Treasury Term Premia (ACM model data)','https://www.newyorkfed.org/research/data_indicators/term-premia-tabs','Federal Reserve Bank of New York'],['Pricing the Term Structure with Linear Regressions (2013)','https://doi.org/10.1016/j.jfineco.2013.04.009','Adrian, Crump & Moench · Journal of Financial Economics'],FR('Kim–Wright 10-year term premium','THREEFYTP10')],
+ 'curve-trades':[W('Yield curve','Yield_curve'),W('Bond duration (DV01)','Bond_duration'),W('Butterfly (options)','Butterfly_(options)')],
+ 'breakeven-trades':[FR('10-year breakeven inflation rate','T10YIE'),FR('10-year TIPS real yield','DFII10'),W('Inflation swap','Inflation_swap'),W('Treasury Inflation-Protected Securities','Treasury_Inflation-Protected_Securities')],
  'event-arb':[W('Arbitrage','Arbitrage'),W('Binary option (digital option)','Binary_option'),W('Risk-neutral measure','Risk-neutral_measure'),WZ]
 };
 })();

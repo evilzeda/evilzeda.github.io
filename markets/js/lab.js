@@ -5,14 +5,15 @@
    #/lab/lmsr     Run a prediction market: an LMSR market maker, its prices and its worst-case loss
    #/lab/exec     Execute a big order: slice 600k KOPI over the day and see impact vs risk
    #/lab/loan     Crypto leverage: a BTC-backed loan, a looped position or a perp, against a random BTC path
-   #/lab/pmm      Make a prediction market: quote YES around a moving probability, survive news jumps and resolution */
+   #/lab/pmm      Make a prediction market: quote YES around a moving probability, survive news jumps and resolution
+   #/lab/bond     Bond calculator: price, yield, duration, convexity, DV01, and a yield shock */
 (function(){'use strict';
 const g=ML.g,U=ML.U,E=ML.MK,F=E.F,icon=ML.icon,esc=ML.esc;
 const $=(s,r=document)=>r.querySelector(s);
 let timer=null;
 ML.labStop=()=>{if(timer){clearInterval(timer);timer=null}};
 
-const TABS=[['mm','scale','Make a market'],['options','layers','Option payoff builder'],['amm','db','AMM vs order book'],['lmsr','target','Run a prediction market'],['exec','brief','Execute a big order'],['loan','lock','Crypto leverage'],['pmm','target','Make a prediction market']];
+const TABS=[['mm','scale','Make a market'],['options','layers','Option payoff builder'],['amm','db','AMM vs order book'],['lmsr','target','Run a prediction market'],['exec','brief','Execute a big order'],['loan','lock','Crypto leverage'],['pmm','target','Make a prediction market'],['bond','doc','Bond calculator']];
 const svg=inner=>`<svg viewBox="0 0 ${g.VW} ${g.VH}" preserveAspectRatio="xMidYMid meet"><defs><pattern id="dotl" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" style="fill:var(--grid)"/></pattern></defs><rect x="0" y="0" width="${g.VW}" height="${g.VH}" fill="url(#dotl)"/><g class="sx">${inner}</g></svg>`;
 const slider=(id,label,min,max,step,val,help,fmt)=>`<div class="sl"><label for="${id}">${esc(label)}<b id="${id}V">${fmt?fmt(val):val}</b></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}">${help?`<small>${help}</small>`:''}</div>`;
 const bind=(id,fmt,fn)=>{const el=$('#'+id);el.oninput=e=>{const v=+e.target.value;$('#'+id+'V').textContent=fmt?fmt(v):v;fn(v)}};
@@ -24,7 +25,7 @@ ML.lab=function(el,tab){
     <p class="sub">The same small models the lessons use, but now you set the prices. Nothing here is a forecast or trading advice: these are toy markets that behave the way the lessons describe, so you can feel the trade-offs.</p>
     <div class="lab-tabs">${TABS.map(([id,ic,l])=>`<a href="#/lab/${id}" class="${id===tab?'on':''}">${icon(ic,14)}${l}</a>`).join('')}</div></section>
     <div class="lab-grid"><section class="card lab-stage" id="labStage"></section><section class="card lab-ctl" id="labCtl"></section></div>`;
-  ({mm:mmLab,options:optLab,amm:ammLab,lmsr:lmsrLab,exec:execLab,loan:loanLab,pmm:pmmLab})[tab]($('#labStage'),$('#labCtl'));
+  ({mm:mmLab,options:optLab,amm:ammLab,lmsr:lmsrLab,exec:execLab,loan:loanLab,pmm:pmmLab,bond:bondLab})[tab]($('#labStage'),$('#labCtl'));
 };
 
 /* ================================================================== 1. make a market */
@@ -304,5 +305,31 @@ function pmmLab(st,ctl){
   $('#pmPlay').onclick=()=>running?stop():play();$('#pmReset').onclick=reset;
   $('#pmAuto').onclick=()=>{p.auto=!p.auto;sync()};$('#pmNews').onclick=()=>{p.news=!p.news;sync()};
   reset();
+}
+/* ================================================================== 8. bond calculator */
+function bondLab(st,ctl){
+  let cpn=5,n=10,y=6,shock=100;
+  function draw(){
+    const c=cpn/100,yy=y/100,P0=E.bondPx(100,c,yy,n),d=E.dur(100,c,yy,n),cv=E.cvx(100,c,yy,n),dv=(E.bondPx(100,c,yy-.0001,n)-E.bondPx(100,c,yy+.0001,n))/2;
+    const dy=shock/1e4,P1=E.bondPx(100,c,yy+dy,n),estD=P0*(1-d.mod*dy),estC=P0*(1-d.mod*dy+.5*cv*dy*dy);
+    const cfs=U.range(n).map(t=>(t===n-1?100+cpn:cpn)),pvs=cfs.map((v,t)=>v/Math.pow(1+yy,t+1));
+    let o=g.T(70,30,`Cash flows (light) and their present values (dark), per $100 face`,{cls:'b'});
+    const mx=Math.max(...cfs);
+    o+=g.bars(70,50,740,150,cfs,{c:'blue',fmt:false,gap:n>20?2:6,max:mx,dim:1})+g.bars(70,50,740,150,pvs,{c:'purple',fmt:false,gap:n>20?2:6,max:mx,base:false});
+    const Pp=g.plot({x:70,y:260,w:440,h:170,xr:[Math.max(.001,yy-.04),yy+.04],yr:[Math.min(E.bondPx(100,c,yy+.04,n),estD,estC)*.97,Math.max(E.bondPx(100,c,Math.max(.001,yy-.04),n),estD)*1.02],nx:4,ny:3,title:'Price vs yield, with the duration line'});
+    o+=Pp.svg+Pp.fn(v=>E.bondPx(100,c,v,n),'blue',{w:2.6})+Pp.fn(v=>P0*(1-d.mod*(v-yy)),'red',{w:1.6,cls:'dash'})+g.C(Pp.sx(yy),Pp.sy(P0),5,'blue')+g.C(Pp.sx(yy+dy),Pp.sy(P1),6,'orange',{cls:'big'})+g.yt(Pp,[Pp.yr[0],Pp.yr[1]],v=>'$'+v.toFixed(0))+g.xt(Pp,[Pp.xr[0],yy,Pp.xr[1]],v=>F.p(v,1));
+    o+=g.table(550,260,[{t:`Yield ${shock>=0?'+':''}${shock}bp`,w:170,a:'l'},{t:'Price',w:90}],[{c:['actual','$'+P1.toFixed(2)],b:1},{c:['duration estimate','$'+estD.toFixed(2)]},{c:['+ convexity','$'+estC.toFixed(2)]},{c:['change',F.pp(P1/P0-1,2)],tone:P1>=P0?'green':'red'}],{rh:28});
+    st.innerHTML=svg(o);
+    $('#kpi').innerHTML=`<div><small>Price</small><b>$${P0.toFixed(2)}</b></div><div><small>${P0>100.005?'Premium':P0<99.995?'Discount':'Par'}</small><b>${F.p(c/ (P0/100),2)} current yld</b></div><div><small>Mod. duration</small><b>${d.mod.toFixed(2)}</b></div><div><small>Convexity</small><b>${cv.toFixed(1)}</b></div><div><small>DV01 per $100</small><b>$${dv.toFixed(4)}</b></div><div><small>DV01 per $1M</small><b>$${F.n(dv*1e4,0)}</b></div>`;
+  }
+  ctl.innerHTML=`<h3>${icon('doc',15)} Bond calculator</h3><p>An annual-coupon bond with $100 face. Change the coupon, maturity and market yield, then shock the yield to compare the real price change with the duration and convexity estimates (lessons 3.6 and 13.1).</p>
+    ${slider('bC','Coupon',0,10,.25,cpn,'0% = a zero-coupon bond.',v=>v+'%')}
+    ${slider('bN','Years to maturity',1,30,1,n,'Longer bonds: more duration and convexity.',v=>v+'y')}
+    ${slider('bY','Market yield (YTM)',.5,12,.25,y,'Above the coupon → discount; below → premium.',v=>v+'%')}
+    ${slider('bS','Yield shock',-300,300,25,shock,'Instant parallel move in yield.',v=>(v>0?'+':'')+v+'bp')}
+    <div class="lab-kpis" id="kpi"></div>
+    <p><b>Try:</b> a 30-year zero vs a 30-year 10% coupon bond, then a ±300bp shock to see where duration alone goes wrong.</p>`;
+  bind('bC',v=>v+'%',v=>{cpn=v;draw()});bind('bN',v=>v+'y',v=>{n=v;draw()});bind('bY',v=>v+'%',v=>{y=v;draw()});bind('bS',v=>(v>0?'+':'')+v+'bp',v=>{shock=v;draw()});
+  draw();
 }
 })();

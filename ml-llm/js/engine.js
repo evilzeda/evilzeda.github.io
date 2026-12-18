@@ -18,7 +18,7 @@ const MODULES = [
   {id:'beyond',num:'10',title:'Beyond Labels',c:'orange',lessons:['reinforcement-learning','autoencoders-vae','gans-diffusion','kalman-filter','flows-energy','robotics-world-models']},
   {id:'llm-read',num:'11',title:'How LLMs Read',c:'pink',lessons:['tokenization','embeddings','attention','multi-head','positional-encoding']},
   {id:'transformer',num:'12',title:'Inside the Transformer',c:'red',lessons:['transformer-block','gpt-decoder','sampling','context-window','scaling-laws','looped-transformers','mixture-of-experts','fast-inference','state-space-models']},
-  {id:'llm-use',num:'13',title:'Making LLMs Useful',c:'gray',lessons:['pretraining','alignment','lora-quantization','rag','agents','reasoning-models','llm-evaluation','prompting-structured-output','distillation-synthetic-data','interpretability','text-to-sql','graphrag','agent-memory','model-merging','llm-safety']},
+  {id:'llm-use',num:'13',title:'Making LLMs Useful',c:'gray',lessons:['pretraining','alignment','lora-quantization','rag','agents','reasoning-models','llm-evaluation','prompting-structured-output','distillation-synthetic-data','interpretability','text-to-sql','graphrag','agent-memory','model-merging','llm-safety','fine-tuning-practice']},
   {id:'media',num:'14',title:'Images & Video',c:'purple',lessons:['text-to-image','text-to-video','video-platforms','vision-language-speech','3d-generation']},
   {id:'trust',num:'15',title:'Trust, Privacy & Science',c:'brown',lessons:['privacy-federated','fairness','ai-for-science']}
 ];
