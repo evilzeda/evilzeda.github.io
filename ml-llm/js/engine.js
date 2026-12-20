@@ -20,7 +20,8 @@ const MODULES = [
   {id:'transformer',num:'12',title:'Inside the Transformer',c:'red',lessons:['transformer-block','gpt-decoder','sampling','context-window','scaling-laws','looped-transformers','mixture-of-experts','fast-inference','state-space-models']},
   {id:'llm-use',num:'13',title:'Making LLMs Useful',c:'gray',lessons:['pretraining','alignment','lora-quantization','rag','agents','reasoning-models','llm-evaluation','prompting-structured-output','distillation-synthetic-data','interpretability','text-to-sql','graphrag','agent-memory','model-merging','llm-safety','fine-tuning-practice']},
   {id:'media',num:'14',title:'Images & Video',c:'purple',lessons:['text-to-image','text-to-video','video-platforms','vision-language-speech','3d-generation']},
-  {id:'trust',num:'15',title:'Trust, Privacy & Science',c:'brown',lessons:['privacy-federated','fairness','ai-for-science']}
+  {id:'trust',num:'15',title:'Trust, Privacy & Science',c:'brown',lessons:['privacy-federated','fairness','ai-for-science']},
+  {id:'serving',num:'16',title:'LLM Systems & Serving',c:'green',lessons:['gpu-architecture','cuda-kernels','inference-quantization','batching-scheduling','kv-cache-prefix','distributed-inference','disaggregated-multilora','serving-engines','llm-ops']}
 ];
 const KINDS = {setup:['Setup','gray'],problem:['Problem','red'],solution:['Solution','green'],technique:['Technique','blue'],tradeoff:['Trade-off','yellow'],insight:['Insight','purple'],recap:['Recap','brown'],math:['Math','pink']};
 const LESSONS = {};
