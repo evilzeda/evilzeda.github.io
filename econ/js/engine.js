@@ -17,7 +17,8 @@ const MODULES = [
   {id:'banks',num:'09',title:'Commercial Banks: How They Operate',c:'green',lessons:['what-banks-do','bank-balance-sheet','bank-profit','credit-risk','bank-capital','bank-liquidity','payments','bank-oversight','selling-loans']},
   {id:'centralbanks',num:'10',title:'Central Banks: How They Operate',c:'orange',lessons:['cb-roles','cb-balance-sheet','rate-corridor','open-market-ops','reserve-requirements','lolr-ops','fx-ops','japan-reserves','qe-qt']},
   {id:'frictions',num:'11',title:'Financial Frictions & Macro-Banking',c:'purple',lessons:['finance-premium','financial-accelerator','credit-spreads','bank-net-worth','credit-policy','bank-lending-channel','reversal-rate','procyclical-capital']},
-  {id:'hetero',num:'12',title:'Heterogeneous Agents: Who Spends, Who Saves',c:'blue',lessons:['rep-agent','precautionary-saving','hand-to-mouth','hank','firm-dynamics','granularity','global-imbalances']}
+  {id:'hetero',num:'12',title:'Heterogeneous Agents: Who Spends, Who Saves',c:'blue',lessons:['rep-agent','precautionary-saving','hand-to-mouth','hank','firm-dynamics','granularity','global-imbalances']},
+  {id:'rates-mkt',num:'13',title:'Bonds & Rates Markets',c:'green',lessons:['duration-convexity','forward-rates','term-premium','steepeners-flatteners','real-yields','rate-swaps','rates-together']}
 ];
 const KINDS = {setup:['Setup','gray'],problem:['Problem','red'],solution:['Solution','green'],technique:['Technique','blue'],tradeoff:['Trade-off','yellow'],insight:['Insight','purple'],recap:['Recap','brown'],math:['Math','pink'],policy:['Policy','orange'],history:['History','brown']};
 const LESSONS = {};

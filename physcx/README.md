@@ -53,6 +53,9 @@ Every theory chapter also has an "In the real world" card and a closing narratio
 | 9.1 | Electrons Through Two Slits | Vol. III, Ch. 1 |
 | 9.2 | *Applied:* Seeing Atoms by Tunneling — the scanning tunneling microscope | Vol. III, Ch. 1 (related) |
 
+## Look
+The interface uses the same Notion palette and JetBrains Mono type as the other evilzeda.github.io courses (econ, sysdesign). It opens in light mode (or dark, if your system prefers it) and remembers your choice. In light mode the 3D stage is drawn dark and shown inverted, so every scene keeps its colours but reads as ink on paper.
+
 ## Inside every chapter
 Every chapter is a full lesson of 7–9 steps, each tagged by kind: **Setup**, **Concept**, **Derivation**, **Experiment**, **Pitfall**, **Real world** and **Recap**.
 
@@ -82,6 +85,7 @@ Every chapter is a full lesson of 7–9 steps, each tagged by kind: **Setup**, *
 | Hide UI (clean recording view) | `H` (double-click to bring it back) |
 | Speed up / down | `+` / `-` |
 | Fullscreen | `F` |
+| Light / dark theme | `D` (or the sun / moon button) |
 
 ## Adding a chapter
 Each chapter is a plain object in `index.html` with `params`, `init(ctx)`, `reset(ctx)`, `update(dt, ctx)` and `readouts(ctx)` (optional `ref` for a Feynman lecture link).

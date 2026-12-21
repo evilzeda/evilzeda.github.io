@@ -9,7 +9,7 @@ const $=(s,r=document)=>r.querySelector(s);
 let timer=null;
 ML.labStop=()=>{if(timer){clearInterval(timer);timer=null}};
 
-const TABS=[['cb','bank','Be the central bank'],['bank','lock','Run a bank'],['accel','trend','Financial accelerator'],['sell','dollar','Sell the loan?'],['delev','scale','Deleveraging mixer'],['cycle','repeat','Long-cycle builder']];
+const TABS=[['cb','bank','Be the central bank'],['bank','lock','Run a bank'],['accel','trend','Financial accelerator'],['sell','dollar','Sell the loan?'],['curve','trend','Yield curve'],['delev','scale','Deleveraging mixer'],['cycle','repeat','Long-cycle builder']];
 const svg=inner=>`<svg viewBox="0 0 ${g.VW} ${g.VH}" preserveAspectRatio="xMidYMid meet"><defs><pattern id="dotl" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" style="fill:var(--grid)"/></pattern></defs><rect x="0" y="0" width="${g.VW}" height="${g.VH}" fill="url(#dotl)"/><g class="sx">${inner}</g></svg>`;
 const slider=(id,label,min,max,step,val,help,fmt)=>`<div class="sl"><label for="${id}">${esc(label)}<b id="${id}V">${fmt?fmt(val):val}</b></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}">${help?`<small>${help}</small>`:''}</div>`;
 
@@ -20,7 +20,7 @@ ML.lab=function(el,tab){
     <p class="sub">The same small models the lessons use, but now you pull the levers. Nothing here is a forecast of a real economy: it is a toy machine that behaves the way the lessons describe, so you can feel the trade-offs.</p>
     <div class="lab-tabs">${TABS.map(([id,ic,l])=>`<a href="#/lab/${id}" class="${id===tab?'on':''}">${icon(ic,14)}${l}</a>`).join('')}</div></section>
     <div class="lab-grid"><section class="card lab-stage" id="labStage"></section><section class="card lab-ctl" id="labCtl"></section></div>`;
-  ({cb:cbLab,bank:bankLab,accel:accelLab,sell:sellLab,delev:delevLab,cycle:cycleLab})[tab]($('#labStage'),$('#labCtl'));
+  ({cb:cbLab,bank:bankLab,accel:accelLab,sell:sellLab,curve:curveLab,delev:delevLab,cycle:cycleLab})[tab]($('#labStage'),$('#labCtl'));
 };
 
 /* ================================================================== 1. be the central bank */
@@ -183,6 +183,41 @@ function sellLab(st,ctl){
     <div class="lab-kpis" id="kpi"></div>
     <p><b>Try:</b> “On schedule” prices above 90 like SocGen’s loans. Switch to “After force majeure” and the price falls to the mid-80s. Then set the yield buyers demand to 7.5%: most of the discount disappears. That gap is the price of getting out <i>now</i>, not the expected loss.</p>`;
   const PRE={ok:{delay:0,h:2,rec:60,y:9},fm:{delay:2,h:3,rec:60,y:10}};
+  const setAll=()=>L.forEach(([k,,,,,f])=>{$('#s_'+k).value=p[k];$('#s_'+k+'V').textContent=f(p[k])});
+  ctl.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{Object.assign(p,PRE[b.dataset.p]);setAll();draw()});
+  L.forEach(([k,,,,,f])=>$('#s_'+k).oninput=e=>{p[k]=+e.target.value;$('#s_'+k+'V').textContent=f(p[k]);draw()});
+  draw();
+}
+
+/* ================================================================== yield curve (Module 13) */
+function curveLab(st,ctl){
+  const B={b0:5.55,b1:-0.65,b2:-1.5,tau:4},p=Object.assign({},B);
+  const PRE={dec:{b0:5.55,b1:-0.65,b2:-1.5},bullst:{b0:5.55,b1:-1.4,b2:-1.5},bearst:{b0:6.05,b1:-1.15,b2:-1.5},bullfl:{b0:5.05,b1:-0.15,b2:-1.5},bearfl:{b0:5.4,b1:0.1,b2:-1.5},par:{b0:6.55,b1:-0.65,b2:-1.5},inv:{b0:4.6,b1:1.0,b2:-1.0}};
+  const T=[2,5,10,30];
+  function draw(){
+    const cur=U.range(60).map(i=>{const t=.25+i*.5;return [t,E.ns(t,p)]}),base=U.range(60).map(i=>{const t=.25+i*.5;return [t,E.ns(t,B)]}),fw=U.range(60).map(i=>{const t=.25+i*.5;return [t,E.nsFwd(t,p)]});
+    const all=cur.concat(fw).concat(base).map(d=>d[1]),lo=Math.floor(Math.min(...all)*2)/2-.25,hi=Math.ceil(Math.max(...all)*2)/2+.25;
+    const P1=g.plot({x:70,y:40,w:430,h:330,xr:[0,30],yr:[lo,hi],nx:6,ny:6,title:'Yield curve (%) — grey: Dec 2026'}),P2=g.plot({x:580,y:40,w:260,h:330,xr:[0,4],yr:[-1.5,1.5],nx:4,ny:6,title:'Change vs Dec 2026 (pts)'});
+    let o=P1.svg+P2.svg+P1.line(base,'gray',{w:2,cls:'dash'})+P1.clip(P1.line(fw,'orange',{w:2,cls:'dash'}))+P1.line(cur,'blue',{w:3});
+    for(let i=0;i<=6;i++){const v=lo+(hi-lo)*i/6;o+=g.T(P1.x-6,P1.sy(v)+3,v.toFixed(2),{a:'end',cls:'m',size:9.5})}
+    [0,5,10,15,20,25,30].forEach(x=>o+=g.T(P1.sx(x),P1.y+P1.h+14,x+'y',{a:'middle',cls:'m',size:9.5}));
+    o+=g.T(P1.sx(29),P1.sy(lo)-28,'— curve',{a:'end',cls:'b',c:'blue',size:10})+g.T(P1.sx(29),P1.sy(lo)-12,'– – forwards',{a:'end',cls:'b',c:'orange',size:10});
+    o+=P2.line([[0,0],[4,0]],'gray',{cls:'thin'});
+    T.forEach((t,i)=>{const d=U.clamp(E.ns(t,p)-E.ns(t,B),-1.5,1.5),x0=P2.sx(i+.2),x1=P2.sx(i+.8),y0=P2.sy(Math.max(d,0)),y1=P2.sy(Math.min(d,0));
+      o+=g.R(x0,y0,x1-x0,Math.max(1,y1-y0),{rx:3,fill:d>=0?'var(--red)':'var(--green)',stroke:'var(--edge)',sw:1})+g.T((x0+x1)/2,P2.y+P2.h+14,t+'y',{a:'middle',cls:'m',size:9.5})+g.T((x0+x1)/2,d>=0?y0-5:y1+13,(d>=0?'+':'')+d.toFixed(2),{a:'middle',cls:'m',size:9.5});});
+    [-1.5,-1,-.5,0,.5,1,1.5].forEach(v=>o+=g.T(P2.x-6,P2.sy(v)+3,v,{a:'end',cls:'m',size:9.5}));
+    st.innerHTML=svg(o);
+    const y2=E.ns(2,p),y10=E.ns(10,p),b2=E.ns(2,B),b10=E.ns(10,B),s=(y10-y2)*100,ds=s-(b10-b2)*100;
+    const bs=E.bondStats(4.5,b10,10),act=(E.bondStats(4.5,y10,10).P/bs.P-1)*100,est=-bs.mod*(y10-b10);
+    const d2=E.bondStats(4.5,b2,2).dv01*1e5,pnl=ds*d2;
+    $('#kpi').innerHTML=`<div><small>2y / 10y</small><b>${y2.toFixed(2)}% / ${y10.toFixed(2)}%</b></div><div><small>2s10s</small><b>${s>=0?'+':''}${s.toFixed(0)} bp</b></div><div><small>5y5y forward</small><b>${E.fwdRate(5,10,p).toFixed(2)}%</b></div><div><small>10y swap rate</small><b>${E.swapRate(10,p).toFixed(2)}%</b></div><div><small>10y bond price</small><b>${act>=0?'+':''}${act.toFixed(2)}%</b></div><div><small>…duration says</small><b>${est>=0?'+':''}${est.toFixed(2)}%</b></div><div><small>Steepener P&L ($10M 2y, DV01-neutral)</small><b>${pnl>=0?'+':'−'}$${Math.abs(pnl).toLocaleString('en-US',{maximumFractionDigits:0})}</b></div>`;
+  }
+  const L=[['b0','Long-end level',4,7.5,.05,v=>v.toFixed(2)+'%','Where the curve flattens out far in the future.'],['b1','Short end vs long end',-2.5,2,.05,v=>(v>=0?'+':'')+v.toFixed(2),'Negative = short rates below long (normal). Positive = inverted.'],['b2','Belly (2–10 years)',-3,2,.05,v=>(v>=0?'+':'')+v.toFixed(2),'Negative = dip in the middle; positive = hump.']];
+  ctl.innerHTML=`<h3>${icon('trend',15)} Yield curve</h3><p>A Nelson–Siegel curve fitted to mid-December 2026 US Treasury yields (grey). Twist it and watch forward rates, a 10-year bond and a 2s10s steepener trade respond (Module 13).</p>
+    <div class="lab-btns"><button class="btn" data-p="dec">Dec 2026</button><button class="btn" data-p="bullst">Bull steepener</button><button class="btn" data-p="bearst">Bear steepener</button><button class="btn" data-p="bullfl">Bull flattener</button><button class="btn" data-p="bearfl">Bear flattener</button><button class="btn" data-p="par">All +1 pt</button><button class="btn" data-p="inv">Inverted</button></div>
+    ${L.map(([k,l,a,b2,s2,f,h])=>slider('s_'+k,l,a,b2,s2,p[k],h,f)).join('')}
+    <div class="lab-kpis" id="kpi"></div>
+    <p><b>Try:</b> “All +1 pt”: the 10-year bond falls about 7.5%, a bit less than duration says (convexity), but the steepener makes almost nothing. “Bear steepener” and “Bull steepener” both make it money; the flatteners lose.</p>`;
   const setAll=()=>L.forEach(([k,,,,,f])=>{$('#s_'+k).value=p[k];$('#s_'+k+'V').textContent=f(p[k])});
   ctl.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{Object.assign(p,PRE[b.dataset.p]);setAll();draw()});
   L.forEach(([k,,,,,f])=>$('#s_'+k).oninput=e=>{p[k]=+e.target.value;$('#s_'+k+'V').textContent=f(p[k]);draw()});

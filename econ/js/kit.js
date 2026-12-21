@@ -277,7 +277,18 @@ function loanSale(o){o=Object.assign({c:.075,T:3,delay:0,h:.01,rec:.6,y:.075},o|
   for(let t=1;t<=Math.ceil(M);t++){const fr=Math.min(1,M-(t-1)),Sn=S*Math.pow(1-o.h,fr),d=Math.pow(1+o.y,-Math.min(t,M));
     p+=(Sn*o.c*fr+(S-Sn)*o.rec)*d;el+=(S-Sn)*(1-o.rec);S=Sn;}
   p+=S*Math.pow(1+o.y,-M);return {price:p*100,M,pdCum:1-S,el};}
-ML.EC={F,NUSA,forces,machine,cbStep,cbInit,cbRun,taylor,delev,MIX,loan,bond,banks,perp,bankInit,bankStep,bankRatios,BK0,accel,bankSpiral,households,stimulus,tank,granular,reversal,loanSale};
+
+/* 9 · rates toolkit: Nelson–Siegel curve, discount factors, duration/convexity, forwards, swaps (yields in %, annual compounding) */
+const CURVE0={b0:5.55,b1:-0.65,b2:-1.5,tau:4};
+function ns(t,p){p=p||CURVE0;const x=Math.max(t,1e-6)/p.tau,e=Math.exp(-x),f=(1-e)/x;return p.b0+p.b1*f+p.b2*(f-e)}
+function nsFwd(t,p){p=p||CURVE0;const x=t/p.tau,e=Math.exp(-x);return p.b0+p.b1*e+p.b2*x*e}
+function DF(t,p){return Math.pow(1+ns(t,p)/100,-t)}
+function fwdRate(t1,t2,p){const a=Math.pow(1+ns(t1,p)/100,t1),b=Math.pow(1+ns(t2,p)/100,t2);return (Math.pow(b/a,1/(t2-t1))-1)*100}
+function bondStats(c,y,T){/* c,y in %, annual coupons, face 100 */let P=0,D=0,C=0;const r=y/100;
+  for(let t=1;t<=T;t++){const cf=c+(t===T?100:0),pv=cf/Math.pow(1+r,t);P+=pv;D+=t*pv;C+=t*(t+1)*pv}
+  const mac=D/P,mod=mac/(1+r),cvx=C/(P*Math.pow(1+r,2));return {P,mac,mod,cvx,dv01:mod*P/10000}}
+function swapRate(T,p){let a=0;for(let i=1;i<=T;i++)a+=DF(i,p);return (1-DF(T,p))/a*100}
+ML.EC={F,NUSA,forces,machine,cbStep,cbInit,cbRun,taylor,delev,MIX,loan,bond,banks,perp,bankInit,bankStep,bankRatios,BK0,accel,bankSpiral,households,stimulus,tank,granular,reversal,loanSale,CURVE0,ns,nsFwd,DF,fwdRate,bondStats,swapRate};
 
 /* ------------------------------------------------------------------ SVG helpers */
 const f1=v=>(+v).toFixed(1),esc=g.esc;
