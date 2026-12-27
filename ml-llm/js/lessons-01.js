@@ -131,7 +131,7 @@ steps:[
   b:'With 10 parameters for 10 points, the curve passes through every training point: training error is almost zero.\n\nBut between the points it swings wildly, so test error explodes. The model <b>memorised the noise</b>. This is <b>overfitting</b>, or <b>high variance</b>.',
   tip:['Rule of thumb','A big gap between training and test error is the signature of overfitting.']},
  {k:'insight',t:'The U-shaped curve',short:'U-curve',
-  b:'Plot both errors as complexity grows. Training error always falls. Test error falls, bottoms out, then rises.\n\nThe best model sits at the bottom of the U. Regularisation (lesson 6.3), more data, and early stopping all push that bottom lower.'},
+  b:'Plot both errors as complexity grows. Training error always falls. Test error falls, bottoms out, then rises.\n\nThe best model sits at the bottom of the U. Regularisation (lesson 7.3), more data, and early stopping all push that bottom lower.'},
  {k:'math',t:'Bias and variance',short:'Bias-variance',
   b:'Expected test error splits into <b>bias²</b> (systematic error from a too-simple model), <b>variance</b> (sensitivity to the particular training sample) and irreducible <b>noise</b>.\n\nSimple models: high bias, low variance. Flexible models: low bias, high variance. Ensembles (module 07) cut variance; boosting cuts bias.'},
  {k:'recap',t:'Validation & cross-validation',short:'Validation',
@@ -205,7 +205,7 @@ steps:[
  {k:'technique',t:'Stochastic & mini-batch GD',short:'SGD',m:{lr:'0.18'},
   b:'Computing the exact gradient needs a pass over <b>all</b> the data, for every step. <b>Stochastic gradient descent</b> estimates it from one example, and <b>mini-batch</b> GD from, say, 32 to 4,096.\n\nThe path is noisier but each step is thousands of times cheaper, so it wins overall. Every LLM is trained this way.'},
  {k:'tradeoff',t:'Local minima',short:'Bumpy losses',
-  b:'Real loss surfaces are not perfect bowls. Gradient descent only sees the local slope, so it can settle in a <b>local minimum</b> or crawl across a flat <b>saddle</b>.\n\nIn very high dimensions true bad local minima turn out to be rare; momentum and adaptive optimisers like <b>Adam</b> (lesson 9.3) handle the rest.'}
+  b:'Real loss surfaces are not perfect bowls. Gradient descent only sees the local slope, so it can settle in a <b>local minimum</b> or crawl across a flat <b>saddle</b>.\n\nIn very high dimensions true bad local minima turn out to be rare; momentum and adaptive optimisers like <b>Adam</b> (lesson 10.3) handle the rest.'}
 ]});
 
 /* ======================================================= evaluation */

@@ -40,7 +40,7 @@ steps:[
  {k:'technique',t:'Fitting a normal distribution',short:'Normal MLE',m:{theta:'μ, σ'},
   b:'For continuous data, score each candidate (μ, σ) by adding up the log density at every data point. Curves in the wrong place or with the wrong width score badly.\n\nThe winner is μ̂ = x̄ and σ̂ = the root mean squared deviation (dividing by n, which is slightly biased; dividing by n − 1 fixes it).'},
  {k:'insight',t:'Losses are negative log-likelihoods',short:'Losses',m:{note:'loss = −log L'},
-  b:'Minimising mean squared error is the MLE when errors are Gaussian. Binary cross-entropy is the Bernoulli negative log-likelihood (logistic regression, lesson 6.2). Next-token cross-entropy is the categorical one: LLM pretraining (lesson 13.1) is maximum likelihood on text.\n\nAdding an L2 penalty turns it into a MAP estimate: maximum likelihood plus a Gaussian prior (lesson 1.5).'},
+  b:'Minimising mean squared error is the MLE when errors are Gaussian. Binary cross-entropy is the Bernoulli negative log-likelihood (logistic regression, lesson 7.2). Next-token cross-entropy is the categorical one: LLM pretraining (lesson 14.1) is maximum likelihood on text.\n\nAdding an L2 penalty turns it into a MAP estimate: maximum likelihood plus a Gaussian prior (lesson 1.5).'},
  {k:'tradeoff',t:'Curvature gives uncertainty',short:'Standard error',m:{note:'SE ≈ 1/√I'},
   b:'With 10 flips the likelihood is a broad hill; with 1,000 it is a needle. The sharpness, measured by the <b>Fisher information</b>, gives the standard error of the estimate: SE ≈ 1/√I.\n\nThis is where most textbook confidence intervals and likelihood-ratio tests come from, and why MLEs are approximately normal for large n.'}
 ]});
@@ -167,11 +167,11 @@ steps:[
   b:'A perfect curve (y = x²) can have r ≈ 0, and one extreme point can manufacture a strong r out of nothing. Anscombe’s famous quartet shows four datasets with identical r, slope and means but completely different pictures.\n\nAlways look at the scatter plot before trusting a correlation.',
   tip:['Try it','In the Lab’s regression playground you can drag points and watch r, the line and its p-value respond.']},
  {k:'technique',t:'Ordinary least squares',short:'OLS',
-  b:'<b>Ordinary least squares</b> picks the line that minimises the sum of squared residuals (the red gaps). The slope is <code>b = cov(x, y) / var(x)</code>.\n\n<b>R²</b> is the share of y’s variance the line explains; with one predictor it equals r². This is the same model as lesson 6.1, now read as a statistician: how sure are we about b?'},
+  b:'<b>Ordinary least squares</b> picks the line that minimises the sum of squared residuals (the red gaps). The slope is <code>b = cov(x, y) / var(x)</code>.\n\n<b>R²</b> is the share of y’s variance the line explains; with one predictor it equals r². This is the same model as lesson 7.1, now read as a statistician: how sure are we about b?'},
  {k:'math',t:'Inference on the slope',short:'Slope CI',
   b:'The slope has a standard error <code>SE(b) = s / √Σ(x − x̄)²</code>: smaller with less scatter, more data and a wider spread of x. Then <code>t = b / SE</code> tests “slope = 0” with n − 2 degrees of freedom (lesson 2.2).\n\nThe orange band is the 95% confidence band for the line itself: narrowest at the mean of x, widening at the edges where we know least.'},
  {k:'problem',t:'Simpson’s paradox',short:'Simpson',
-  b:'Pooled together, more practice goes with <i>more</i> errors. Split by skill level and in every group more practice means <i>fewer</i> errors. Harder levels both require more practice and produce more errors: skill is a <b>confounder</b>.\n\nWhich answer is right depends on the causal story, not the data alone. That is the subject of lesson 4.4.'},
+  b:'Pooled together, more practice goes with <i>more</i> errors. Split by skill level and in every group more practice means <i>fewer</i> errors. Harder levels both require more practice and produce more errors: skill is a <b>confounder</b>.\n\nWhich answer is right depends on the causal story, not the data alone. That is the subject of lesson 4.6.'},
  {k:'recap',t:'Assumptions and residuals',short:'Assumptions',m:{p:'check residuals'},
   b:'Standard errors from OLS assume a linear relationship, independent errors, roughly constant variance and (for small samples) roughly normal errors. Plot residuals against fitted values: any curve or funnel means trouble.\n\nFixes include transforming variables, <b>heteroskedasticity-robust</b> or clustered standard errors, and generalised linear models for counts and rates.'}
 ]});
@@ -214,7 +214,7 @@ steps:[
   b:'Start with simple baselines: <b>naive</b> (repeat the last value) and <b>seasonal naive</b> (same month last year). Adding the trend gives a surprisingly strong forecast here.\n\nAlways show a <b>prediction interval</b>, and expect it to widen with the horizon. A point forecast without uncertainty invites over-confident planning.',
   tip:['Try it','The Lab’s forecasting playground lets you change trend, season and noise and compare forecasting methods by backtest error.']},
  {k:'problem',t:'Never shuffle time',short:'Backtests',m:{note:'rolling origin'},
-  b:'A random train/test split lets the model learn from points <i>after</i> each test point, so it looks brilliant and fails in production. This is the time-series version of data leakage (lesson 5.5).\n\nUse <b>rolling-origin backtests</b>: train on everything up to a date, forecast the next window, then roll forward and repeat.'},
+  b:'A random train/test split lets the model learn from points <i>after</i> each test point, so it looks brilliant and fails in production. This is the time-series version of data leakage (lesson 6.6).\n\nUse <b>rolling-origin backtests</b>: train on everything up to a date, forecast the next window, then roll forward and repeat.'},
  {k:'recap',t:'The toolbox',short:'Methods',m:{note:'baselines first'},
   b:'Classical methods model the series directly: exponential smoothing (ETS / Holt-Winters) and ARIMA, which needs a <b>stationary</b> series (difference it to remove trend). Prophet treats trend, seasonality and holidays as regression terms.\n\nFor many related series (thousands of products), gradient boosting with lag and calendar features often wins, as in the M5 forecasting competition.'}
 ]});
@@ -330,7 +330,7 @@ draw(si,g){const s=[];
   else if(si===3){const P=ST.plot(g,{x:70,y:40,w:500,h:380,xr:[0,1],yr:[-.002,.03],xl:'share of customers targeted (best uplift first)',yl:'incremental purchases per customer',grid:false});s.push(P.svg,P.line(this.curve.filter((_,i)=>i%20===0),'green',{w:3}),P.line([[0,0],[1,this.tot]],'gray',{cls:'dash'}));
     const best=this.curve.reduce((b,p)=>p[1]>b[1]?p:b);s.push(g.C(P.sx(best[0]),P.sy(best[1]),6,'orange'),g.T(P.sx(best[0])+8,P.sy(best[1])-8,`peak: target ${pct(best[0],0)}`,{cls:'b'}),g.T(P.sx(.6),P.sy(this.tot*.55)+20,'random targeting',{c:'gray',cls:'b'}));
     s.push(g.panel(600,50,'Uplift / Qini curve',['rank customers by','predicted uplift','','green: incremental gain','as you target more','grey: random order','','the curve falls at the','end: sleeping dogs','evaluate on held-out,','randomised data'],'green'))}
-  else{s.push(g.T(60,50,'Pitfalls',{cls:'h'}),ML.ST.rowsT(g,60,90,[['Need causal data','uplift from observational data inherits confounding (4.4)','red'],['Noisy by nature','individual effects are never observed; validate on holdouts','orange'],['Forking paths','searching many segments finds fake ones (2.6, 1.8)','yellow'],['Policy, not prediction','report the value of the targeting rule, with a CI','green']],{bw:220}))}
+  else{s.push(g.T(60,50,'Pitfalls',{cls:'h'}),ML.ST.rowsT(g,60,90,[['Need causal data','uplift from observational data inherits confounding (4.6)','red'],['Noisy by nature','individual effects are never observed; validate on holdouts','orange'],['Forking paths','searching many segments finds fake ones (2.6, 1.8)','yellow'],['Policy, not prediction','report the value of the targeting rule, with a CI','green']],{bw:220}))}
   return s.join('');
 },
 steps:[
@@ -339,10 +339,10 @@ steps:[
  {k:'insight',t:'Four kinds of customers',short:'Four types',m:{seg:'persuadables'},
   b:'Marketing folklore names four types: <b>persuadables</b> (buy only if treated), <b>sure things</b> (buy anyway), <b>lost causes</b> (never buy) and <b>sleeping dogs</b> (treatment drives them away).\n\nAn ordinary “likely to buy” model targets sure things. <b>Uplift modeling</b> targets persuadables and avoids sleeping dogs.'},
  {k:'technique',t:'Meta-learners',short:'Learners',m:{seg:'per customer'},
-  b:'Using randomised experiment data, fit one outcome model on the treated users and one on the controls; the predicted uplift is their difference. This is the <b>T-learner</b>.\n\nRefinements such as the S-, X- and R-learners and <b>causal forests</b> reduce noise and bias. Any regressor can sit inside, gradient boosting (lesson 7.3) included.'},
+  b:'Using randomised experiment data, fit one outcome model on the treated users and one on the controls; the predicted uplift is their difference. This is the <b>T-learner</b>.\n\nRefinements such as the S-, X- and R-learners and <b>causal forests</b> reduce noise and bias. Any regressor can sit inside, gradient boosting (lesson 8.3) included.'},
  {k:'solution',t:'Evaluate the targeting policy',short:'Qini curve',
   b:'You never observe an individual’s effect, so evaluate the ranking: sort held-out customers by predicted uplift and plot the incremental purchases as you target more of them. This is the <b>uplift (Qini) curve</b>.\n\nA good model rises steeply, peaks, and falls at the end where the sleeping dogs are. Target up to the peak (or to where profit per contact turns negative).'},
  {k:'tradeoff',t:'Pitfalls',short:'Pitfalls',m:{note:'validate on holdouts'},
-  b:'Uplift models need randomised data (or careful adjustment, lesson 4.4), are noisy by nature, and searching for “segments where it works” runs straight into multiple testing (lesson 2.6).\n\nReport the value of the whole targeting rule on fresh randomised holdouts, with a confidence interval, rather than individual predictions.'}
+  b:'Uplift models need randomised data (or careful adjustment, lesson 4.6), are noisy by nature, and searching for “segments where it works” runs straight into multiple testing (lesson 2.6).\n\nReport the value of the whole targeting rule on fresh randomised holdouts, with a confidence interval, rather than individual predictions.'}
 ]});
 })();

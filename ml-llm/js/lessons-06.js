@@ -38,7 +38,7 @@ draw(si,g){
   else if(si===4){s.push(this.grid(g,last,{pol:1,vals:false,robot:[1,3]}),g.panel(560,40,'Q-learning (unknown world)',['no map of the world given','try actions, observe r and s′:','Q(s,a) ← Q(s,a) + α·[ r','   + γ·maxQ(s′,·) − Q(s,a) ]','','ε-greedy:','  ε = 0.1 → 10% random move','  explore vs exploit'],'yellow'))}
   else{s.push(g.T(60,50,'Deep reinforcement learning',{cls:'h'}));
     [['DQN','2013','Q-function = a CNN on raw pixels; learned Atari games','blue'],['AlphaGo','2016','policy & value nets + tree search; beat Lee Sedol at Go','green'],['PPO','2017','stable policy-gradient method; workhorse of robotics & RLHF','purple'],['RLHF','2022','reward = a model of human preferences; makes ChatGPT helpful','red']].forEach(([n,y,d,c],i)=>s.push(g.box(140,110+i*80,140,56,n,c,{sub:y}),g.T(230,114+i*80,d,{cls:'m'})));
-    s.push(g.T(60,440,'RLHF returns in lesson 13.2: the "environment" is a conversation, the reward a learned judge.',{cls:'b'}))}
+    s.push(g.T(60,440,'RLHF returns in lesson 14.5: the "environment" is a conversation, the reward a learned judge.',{cls:'b'}))}
   return s.join('');
 },
 anim(si,t,g){if(si!==2)return '';const n=this.hist.length,i=Math.min(n-1,Math.floor((t*2)%(n+4)));return this.grid(g,this.hist[i])+g.pill(400,40,`sweep ${i}`,'green')},

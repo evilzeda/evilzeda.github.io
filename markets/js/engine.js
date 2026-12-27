@@ -13,7 +13,7 @@ const MODULES = [
   {id:'predict',num:'05',title:'Prediction Markets & Alternative Venues',c:'green',lessons:['prediction-market','binary-contracts','implied-prob','wisdom-crowd','clob-lmsr','oracle','event-arb']},
   {id:'liquidity',num:'06',title:'Liquidity & Market Impact',c:'red',lessons:['liquidity-vacuum','sqrt-impact','temp-perm-impact','kyle-lambda','order-flow-imbalance','execution-algos','hidden-liquidity']},
   {id:'plumbing',num:'07',title:'Market Plumbing',c:'brown',lessons:['order-types','auctions','nbbo-fragmentation','pfof','hft-latency','clearing-settlement','index-rebalancing']},
-  {id:'credit',num:'08',title:'Credit, Rates & FX',c:'pink',lessons:['credit-spreads','cds','irs','repo-sofr','fx-forwards','carry-trade']},
+  {id:'credit',num:'08',title:'Credit, Rates & FX',c:'pink',lessons:['credit-spreads','cds','irs','repo-sofr','fx-forwards','carry-trade','fx-structure','fx-swaps-basis','ndf','fx-options','fx-pegs','fx-hedging','fx-drivers','dollar-system','idr-market','fx-listed','fx-exotics','retail-fx']},
   {id:'risk',num:'09',title:'Risk, Portfolio & Quant Strategies',c:'blue',lessons:['beta-hedging','var','sharpe-drawdown','kelly','factors','pairs-trading','vix-products']},
   {id:'structured',num:'10',title:'Structured, Hybrid & Tokenized Assets',c:'gray',lessons:['mbs','clo','tips','convertibles','staking','tokenized-rwa']},
   {id:'cryptocredit',num:'11',title:'Crypto Credit & Leverage',c:'yellow',lessons:['btc-loans','exchange-margin','looping','leveraged-tokens','btc-treasury','crypto-contagion','crypto-options']},

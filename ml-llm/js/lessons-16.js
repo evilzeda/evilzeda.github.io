@@ -11,7 +11,7 @@ met:[['total','Total params','db'],['active','Active per token','bolt'],['note',
 hero:1,
 setup(){this.toks=['The','cat','sat','on','3.14','×','2','def','print','(',')','Paris'];const r=U.rng(4);this.W=this.toks.map((t,i)=>{const e=U.range(8).map(j=>U.gauss(r)+(i<4&&j<2?2:0)+(i>=4&&i<7&&(j===3||j===4)?2.2:0)+(i>=7&&i<11&&(j===5||j===6)?2.2:0)+(i===11&&j===7?2.5:0));return U.softmax(e)})},
 draw(si,g){const s=[];
-  if(si===0){s.push(g.T(60,50,'Inside one transformer block (lesson 12.1)',{cls:'h'}),g.box(180,150,200,50,'attention','blue'),g.A(280,150,350,150),g.box(470,150,200,50,'feed-forward (MLP)','orange',{sub:'≈ 2/3 of the parameters'}));
+  if(si===0){s.push(g.T(60,50,'Inside one transformer block (lesson 13.1)',{cls:'h'}),g.box(180,150,200,50,'attention','blue'),g.A(280,150,350,150),g.box(470,150,200,50,'feed-forward (MLP)','orange',{sub:'≈ 2/3 of the parameters'}));
     s.push(g.T(60,260,'Dense model: every token uses the whole feed-forward block.',{cls:'b'}),g.T(60,285,'To grow knowledge you grow this block, and compute grows with it.',{cls:'m'}));
     s.push(g.panel(60,320,'Idea (Shazeer et al. 2017)',['split the feed-forward block into many smaller "experts"','route each token to only a few of them → more parameters, same compute per token'],'green',{w:620}))}
   else if(si===1){s.push(g.T(60,40,'Router probabilities: each token picks its top-2 of 8 experts',{cls:'b'}));const M=this.W.map(w=>{const t=w.slice().sort((a,b)=>b-a)[1];return w.map(v=>v>=t?v:v*.25)});s.push(g.heat(150,70,M,{cs:32,c:'orange',max:.6,vals:false,rows:this.toks,cols:U.range(8).map(i=>'E'+(i+1))}));
@@ -26,7 +26,7 @@ draw(si,g){const s=[];
 },
 steps:[
  {k:'setup',t:'Where the parameters live',short:'Dense FFN',m:{total:'—',active:'= total'},
-  b:'In a transformer block (lesson 12.1) the feed-forward network holds most of the parameters and much of the stored knowledge. In a dense model every token passes through all of it, so bigger models mean proportionally more compute per token.\n\n<b>Mixture of experts</b> (MoE) breaks that link.'},
+  b:'In a transformer block (lesson 13.1) the feed-forward network holds most of the parameters and much of the stored knowledge. In a dense model every token passes through all of it, so bigger models mean proportionally more compute per token.\n\n<b>Mixture of experts</b> (MoE) breaks that link.'},
  {k:'solution',t:'The router picks experts',short:'Routing',m:{total:'8 experts',active:'top-2'},
   b:'Replace the one big feed-forward block with N smaller <b>experts</b> and a tiny <b>router</b>: a linear layer plus softmax that scores the experts for each token. Only the top-k (usually 1 or 2) run, and their outputs are mixed by the router weights.\n\nDifferent tokens take different paths. Experts drift toward specialities such as punctuation, numbers or code, though rarely clean human “topics”.',
   tip:['Try it','The Lab’s MoE router lets you change the number of experts, top-k and the balancing strength, and watch the load spread.']},
@@ -35,7 +35,7 @@ steps:[
  {k:'problem',t:'Load balancing',short:'Balancing',m:{note:'auxiliary loss'},
   b:'Left alone, the router collapses: a few experts get most tokens, learn faster, and get chosen even more, while others starve. Training adds an <b>auxiliary load-balancing loss</b> that rewards even usage, and each expert has a <b>capacity</b> limit per batch.\n\nRecent designs also add shared always-on experts and bias-based balancing instead of a loss.'},
  {k:'tradeoff',t:'What MoE costs',short:'Trade-offs',m:{note:'memory & communication'},
-  b:'Compute per token is cheap, but every expert must be held in memory, and when experts live on different GPUs each layer needs all-to-all communication. Fine-tuning can be less stable.\n\nMoE trades memory and engineering complexity for quality per unit of compute, a good deal at large scale (lesson 12.5 on scaling).'}
+  b:'Compute per token is cheap, but every expert must be held in memory, and when experts live on different GPUs each layer needs all-to-all communication. Fine-tuning can be less stable.\n\nMoE trades memory and engineering complexity for quality per unit of compute, a good deal at large scale (lesson 13.6 on scaling).'}
 ]});
 
 /* ======================================================= 12.8 fast inference */
@@ -48,7 +48,7 @@ met:[['phase','Phase','layers'],['tps','Tokens / step','bolt'],['note','Note','b
 hero:4,
 setup(){const r=U.rng(3);this.spec=U.range(8).map(()=>{let k=0;while(k<4&&r()<.72)k++;return k})},
 draw(si,g){const s=[];
-  if(si===0){s.push(g.T(60,50,'Two phases of generation',{cls:'h'}));const ch=g.chips(80,110,['Explain','why','the','sky','is','blue'],{c:'blue'});s.push(ch.svg,g.T(80,160,'prefill: all prompt tokens in ONE parallel pass → fills the KV cache (lesson 12.4)',{cls:'b'}));
+  if(si===0){s.push(g.T(60,50,'Two phases of generation',{cls:'h'}));const ch=g.chips(80,110,['Explain','why','the','sky','is','blue'],{c:'blue'});s.push(ch.svg,g.T(80,160,'prefill: all prompt tokens in ONE parallel pass → fills the KV cache (lesson 13.4)',{cls:'b'}));
     ['It','is','due','to','Rayleigh'].forEach((t,i)=>{const c=g.chips(80+i*90,220,[t],{c:'orange'});s.push(c.svg,g.T(80+i*90+20,265,'step '+(i+1),{cls:'m',size:9.5}))});s.push(g.T(80,300,'decode: one token per step, each step a full pass through the model',{cls:'b'}));
     s.push(g.panel(60,330,'Two latency numbers',['time to first token (prefill)  ·  time per output token (decode)'],'gray',{w:520}))}
   else if(si===1){s.push(g.T(60,50,'Why decoding is slow: memory, not maths',{cls:'h'}),g.box(170,170,200,80,'GPU memory (HBM)','purple',{sub:'weights 140 GB + KV cache'}),g.A(270,170,430,170,{c:'red',w:3,l:'every step: read it ALL'}),g.box(560,170,180,80,'compute cores','green',{sub:'mostly idle'}));
@@ -67,9 +67,9 @@ draw(si,g){const s=[];
 },
 steps:[
  {k:'setup',t:'Prefill and decode',short:'Two phases',m:{phase:'prefill → decode'},
-  b:'Serving an LLM has two phases. <b>Prefill</b> runs the whole prompt through the model in one parallel pass and fills the KV cache (lesson 12.4); it sets the time to first token. <b>Decode</b> then produces one token per step, each step a full pass through the model; it sets the speed of the stream.'},
+  b:'Serving an LLM has two phases. <b>Prefill</b> runs the whole prompt through the model in one parallel pass and fills the KV cache (lesson 13.4); it sets the time to first token. <b>Decode</b> then produces one token per step, each step a full pass through the model; it sets the speed of the stream.'},
  {k:'problem',t:'Decoding is memory-bound',short:'Memory wall',m:{phase:'decode',tps:'1 per pass'},
-  b:'Each decode step must read every weight (and the KV cache) from GPU memory to produce a single token. That is very few arithmetic operations per byte, so the compute units sit mostly idle, waiting on memory bandwidth.\n\nTwo levers follow: share each weight read across many requests (<b>batching</b>), and make reads smaller (<b>quantisation</b>, lesson 13.3).'},
+  b:'Each decode step must read every weight (and the KV cache) from GPU memory to produce a single token. That is very few arithmetic operations per byte, so the compute units sit mostly idle, waiting on memory bandwidth.\n\nTwo levers follow: share each weight read across many requests (<b>batching</b>), and make reads smaller (<b>quantisation</b>, lesson 14.9).'},
  {k:'solution',t:'Continuous batching and PagedAttention',short:'Batching',m:{phase:'serving',note:'vLLM'},
   b:'Static batches wait for their longest request. <b>Continuous batching</b> swaps finished requests out and new ones in at every decode step.\n\nThe KV cache is the other bottleneck. <b>PagedAttention</b> (vLLM, 2023) stores it in fixed-size blocks like an operating system’s virtual memory, so little space is wasted and many more requests fit. Shared prompt prefixes can reuse cached blocks.'},
  {k:'solution',t:'FlashAttention',short:'Flash',m:{phase:'attention kernel'},
@@ -94,24 +94,24 @@ draw(si,g){const s=[];
   else if(si===1){const P=ST.plot(g,{x:70,y:40,w:480,h:380,xr:[0,42],yr:[0,1],xl:'number of sampled reasoning paths',yl:'accuracy of the majority answer',ticks:1,nx:6,ny:5});s.push(P.svg,P.line(this.vote,'green',{w:3}),P.pts(this.vote.map(([x,y])=>({x,y,c:'green'})),5),P.line([[0,.45],[42,.45]],'gray',{cls:'dash'}),g.T(P.sx(30),P.sy(.45)+16,'single sample: 45%',{c:'gray',cls:'b'}));
     s.push(g.panel(580,50,'Self-consistency',['sample many chains with','temperature > 0','','wrong answers scatter;','right ones agree','','majority vote climbs','well above one sample','(Wang et al. 2023)','','cost: k× the tokens'],'green'))}
   else if(si===2){const P=ST.plot(g,{x:70,y:40,w:480,h:380,xr:[0,5],yr:[0,1],xl:'log₁₀ thinking tokens per problem',yl:'accuracy on hard math',grid:false});s.push(P.svg,P.fn(x=>U.sigmoid(1.5*(x-2.6)),'purple',{w:3}),ST.xt(g,P,[1,2,3,4,5],v=>'10^'+v));
-    s.push(g.panel(580,50,'Test-time compute',['pretraining scaling','(lesson 12.5) spends','compute before release','','reasoning models also','spend it per question:','think longer → better,','roughly log-linear','','price: latency & tokens'],'purple'))}
+    s.push(g.panel(580,50,'Test-time compute',['pretraining scaling','(lesson 13.6) spends','compute before release','','reasoning models also','spend it per question:','think longer → better,','roughly log-linear','','price: latency & tokens'],'purple'))}
   else if(si===3){s.push(g.T(60,50,'Training reasoning with reinforcement learning',{cls:'h'}),g.box(150,160,170,60,'problem with a','gray',{sub:'checkable answer'}),g.A(235,160,300,160),g.box(410,160,190,60,'model writes long','purple',{sub:'chain + final answer'}),g.A(505,160,570,160),g.box(670,160,160,60,'verifier','green',{sub:'math check / unit tests'}));
-    s.push(g.A(670,195,410,215,{c:'orange',curve:-40,l:'reward → update policy (RL, lesson 10.1)'}));
+    s.push(g.A(670,195,410,215,{c:'orange',curve:-40,l:'reward → update policy (RL, lesson 11.1)'}));
     s.push(g.panel(60,290,'What emerged (e.g. DeepSeek-R1, 2025)',['longer chains, self-checking, backtracking ("wait, that’s wrong…") arise from reward alone','GRPO-style RL compares several samples per problem (no separate value model)','works best where answers can be verified: math, code, logic'],'blue',{w:720}))}
-  else{s.push(g.T(60,50,'Limits',{cls:'h'}),rowsT(g,60,90,[['Faithfulness','the written chain may not be the real reason for the answer','red'],['Overthinking','easy questions burn thousands of tokens','orange'],['Unverifiable domains','RL needs a checker; open-ended tasks are harder','yellow'],['Evaluation','report accuracy at a stated token budget (13.7)','blue']],{bw:200}))}
+  else{s.push(g.T(60,50,'Limits',{cls:'h'}),rowsT(g,60,90,[['Faithfulness','the written chain may not be the real reason for the answer','red'],['Overthinking','easy questions burn thousands of tokens','orange'],['Unverifiable domains','RL needs a checker; open-ended tasks are harder','yellow'],['Evaluation','report accuracy at a stated token budget (16.4)','blue']],{bw:200}))}
   return s.join('');
 },
 steps:[
  {k:'setup',t:'Chain-of-thought',short:'CoT',m:{method:'step by step',acc:'↑',cost:'more tokens'},
   b:'Asked directly, models often blurt a wrong answer to a multi-step question. Asked to write the steps first, they do much better: <b>chain-of-thought</b> prompting (Wei et al., 2022).\n\nEvery generated token is another full forward pass, so writing out steps literally buys extra computation, and later tokens can attend to intermediate results.'},
  {k:'technique',t:'Self-consistency: sample and vote',short:'Voting',m:{method:'majority of k samples'},
-  b:'Sample many reasoning paths at a non-zero temperature (lesson 12.3) and take the most common final answer. Wrong paths tend to disagree with each other; right ones converge.\n\nAccuracy climbs well above a single sample, at k times the cost. It is the CLT and majority-vote logic of module 01 applied to text.'},
+  b:'Sample many reasoning paths at a non-zero temperature (lesson 13.3) and take the most common final answer. Wrong paths tend to disagree with each other; right ones converge.\n\nAccuracy climbs well above a single sample, at k times the cost. It is the CLT and majority-vote logic of module 01 applied to text.'},
  {k:'insight',t:'Test-time compute',short:'Think longer',m:{method:'thinking tokens'},
-  b:'Pretraining scaling laws (lesson 12.5) spend compute once, before release. Reasoning models add a second axis: spend more compute <i>per question</i> by thinking longer.\n\nOn hard math and coding problems, accuracy rises roughly with the logarithm of thinking tokens. The cost is latency and price per query.'},
+  b:'Pretraining scaling laws (lesson 13.6) spend compute once, before release. Reasoning models add a second axis: spend more compute <i>per question</i> by thinking longer.\n\nOn hard math and coding problems, accuracy rises roughly with the logarithm of thinking tokens. The cost is latency and price per query.'},
  {k:'solution',t:'RL on verifiable rewards',short:'Training',m:{method:'RL with verifiers'},
-  b:'Reasoning models (OpenAI o1, DeepSeek-R1 and successors) are trained with reinforcement learning (lesson 10.1) on problems whose answers can be checked automatically: math with known answers, code with unit tests.\n\nRewarding only correct final answers, the models learned to write longer chains, check their work and backtrack. DeepSeek’s paper describes a GRPO-style method that compares several samples per problem.'},
+  b:'Reasoning models (OpenAI o1, DeepSeek-R1 and successors) are trained with reinforcement learning (lesson 11.1) on problems whose answers can be checked automatically: math with known answers, code with unit tests.\n\nRewarding only correct final answers, the models learned to write longer chains, check their work and backtrack. DeepSeek’s paper describes a GRPO-style method that compares several samples per problem.'},
  {k:'tradeoff',t:'Limits',short:'Limits',m:{method:'—'},
-  b:'The written reasoning is not guaranteed to be a faithful record of how the model reached its answer. Models can overthink simple questions, and RL is hardest where no automatic checker exists.\n\nWhen comparing reasoning models, report accuracy together with the token budget used (lesson 13.7).'}
+  b:'The written reasoning is not guaranteed to be a faithful record of how the model reached its answer. Models can overthink simple questions, and RL is hardest where no automatic checker exists.\n\nWhen comparing reasoning models, report accuracy together with the token budget used (lesson 16.4).'}
 ]});
 
 /* ======================================================= 13.7 LLM evaluation */
@@ -139,7 +139,7 @@ steps:[
  {k:'setup',t:'Benchmarks',short:'Benchmarks',m:{n:'fixed test sets'},
   b:'Benchmarks are fixed question sets with checkable answers: MMLU for broad knowledge, GSM8K and MATH for maths, HumanEval and SWE-bench for code, plus agent, safety and long-context suites.\n\nThey are cheap and comparable, but each measures a narrow slice of what users care about.'},
  {k:'problem',t:'Saturation and contamination',short:'Leaks',m:{note:'test data on the web'},
-  b:'Popular benchmarks saturate within a few years, and because models train on huge web scrapes, test questions can leak into the training data: <b>contamination</b>, the LLM version of leakage (lesson 5.5).\n\nDefences include private held-out sets, freshly written questions, rephrased variants and canary strings that reveal leaks.'},
+  b:'Popular benchmarks saturate within a few years, and because models train on huge web scrapes, test questions can leak into the training data: <b>contamination</b>, the LLM version of leakage (lesson 6.6).\n\nDefences include private held-out sets, freshly written questions, rephrased variants and canary strings that reveal leaks.'},
  {k:'technique',t:'LLM-as-judge',short:'Judges',m:{note:'scalable but biased'},
   b:'Open-ended answers have no single correct string, so a strong model is often used as the <b>judge</b>. It scales cheaply but has known biases: favouring one position, longer answers, or its own style.\n\nRandomise and swap answer order, give the judge a clear rubric, and measure its agreement with human ratings on a sample before relying on it.'},
  {k:'technique',t:'Pairwise ratings',short:'Arena',m:{note:'Bradley–Terry'},
@@ -164,20 +164,20 @@ draw(si,g){const s=[];
     s.push(g.T(60,90,'next token after  { "sentiment": ',{cls:'b'}));toks.forEach(([t,p,ok],i)=>{const y=110+i*44;s.push(g.R(60,y,140,34,{rx:6,fill:ok?'var(--green-bg)':'var(--red-bg)',stroke:'var(--edge)'}),g.T(130,y+22,t,{a:'middle',cls:'b'}),g.R(220,y+6,p*800,22,{rx:4,fill:ok?'var(--green)':'var(--red)',op:ok?.8:.25}),g.T(230+p*800,y+22,ok?pct(p,0):'masked',{cls:'m'}))});
     s.push(g.panel(560,320,'Grammar → token mask',['at each step, allowed tokens','come from the JSON grammar','others get probability 0','→ output always parses'],'green'))}
   else{s.push(g.T(60,50,'Function (tool) calling',{cls:'h'}),g.box(150,150,200,56,['user:','weather in Bandung?'],'blue',{fs:10.5}),g.A(250,150,318,150),g.box(430,150,220,56,'model emits a call','purple',{sub:'get_weather(city="Bandung")'}),g.A(540,150,600,150),g.box(700,150,150,56,'your code runs it','green',{sub:'→ 24°C, rain'}),g.A(700,180,430,240,{c:'orange',curve:30}),g.box(430,260,220,56,'model answers','purple',{sub:'"24°C with rain, bring…"'}));
-    s.push(g.panel(60,320,'The basis of agents (lesson 13.5)',['tools are described by JSON schemas; the model picks one and fills the arguments','validate arguments, confirm risky actions, treat tool output as untrusted'],'yellow',{w:720}))}
+    s.push(g.panel(60,320,'The basis of agents (lesson 16.1)',['tools are described by JSON schemas; the model picks one and fills the arguments','validate arguments, confirm risky actions, treat tool output as untrusted'],'yellow',{w:720}))}
   return s.join('');
 },
 steps:[
  {k:'setup',t:'Roles and the system prompt',short:'Roles',m:{tech:'system prompt'},
-  b:'A chat model sees one token sequence with role markers: a <b>system</b> prompt with standing instructions, then alternating <b>user</b> and <b>assistant</b> turns. The model continues the sequence (lesson 12.2).\n\nGood prompts are specific: who the assistant is, the task, relevant context, constraints, and the exact output format.'},
+  b:'A chat model sees one token sequence with role markers: a <b>system</b> prompt with standing instructions, then alternating <b>user</b> and <b>assistant</b> turns. The model continues the sequence (lesson 13.2).\n\nGood prompts are specific: who the assistant is, the task, relevant context, constraints, and the exact output format.'},
  {k:'technique',t:'Few-shot prompting',short:'Few-shot',m:{tech:'examples in the prompt'},
   b:'Showing a few input→output examples (<b>few-shot</b>) steers format, labels and edge cases far better than describing them. This <b>in-context learning</b> was the headline finding of GPT-3 (Brown et al., 2020): no weights change.\n\nUse diverse, balanced examples; their order and wording can matter.'},
  {k:'technique',t:'Structured output',short:'JSON',m:{tech:'schema',valid:'usually'},
   b:'When code consumes the answer, ask for <b>JSON matching a schema</b>: allowed values, types, required fields. Parse and validate it, and retry on errors.\n\nMost model APIs now accept a JSON schema directly and enforce it.'},
  {k:'solution',t:'Constrained decoding',short:'Constrained',m:{tech:'token masking',valid:'always'},
-  b:'Enforcement works by <b>constrained decoding</b>: at each step, a grammar derived from the schema lists which tokens are legal next, and all others get probability zero before sampling (lesson 12.3).\n\nThe output is then guaranteed to parse. Libraries such as Outlines, llguidance and XGrammar implement this efficiently.'},
+  b:'Enforcement works by <b>constrained decoding</b>: at each step, a grammar derived from the schema lists which tokens are legal next, and all others get probability zero before sampling (lesson 13.3).\n\nThe output is then guaranteed to parse. Libraries such as Outlines, llguidance and XGrammar implement this efficiently.'},
  {k:'solution',t:'Function calling',short:'Tools',m:{tech:'tool calls',note:'agents build on this'},
-  b:'Describe functions (name, purpose, argument schema) to the model. When useful, it emits a structured call instead of prose; your code executes it and returns the result, and the model writes the final answer.\n\nThis loop is the foundation of agents (lesson 13.5). Validate arguments, confirm risky actions, and treat tool output as untrusted input that may contain prompt injection.'}
+  b:'Describe functions (name, purpose, argument schema) to the model. When useful, it emits a structured call instead of prose; your code executes it and returns the result, and the model writes the final answer.\n\nThis loop is the foundation of agents (lesson 16.1). Validate arguments, confirm risky actions, and treat tool output as untrusted input that may contain prompt injection.'}
 ]});
 
 /* ======================================================= 13.9 distillation & synthetic data */
@@ -197,20 +197,20 @@ draw(si,g){const s=[];const labs=['cat','tiger','dog','car','plane'],lg=[6,4.5,3
     s.push(g.panel(60,330,'Examples',['Self-Instruct / Alpaca (2023): model-written instructions for instruction tuning','reasoning traces from a big reasoning model distilled into small open models','synthetic textbooks and code exercises for small-model pretraining'],'blue',{w:560}))}
   else if(si===3){const P=ST.plot(g,{x:70,y:40,w:480,h:380,xr:[-4,4],yr:[0,1.05],xl:'value',grid:false});s.push(P.svg);[[1,'blue','real data',-1.9],[.7,'orange','gen 3',-1.25],[.4,'red','gen 6',.45]].forEach(([sd,c,l,lx])=>s.push(P.fn(x=>ST.npdf(x,0,sd),c,{w:2.6,n:300}),g.T(P.sx(lx),P.sy(ST.npdf(lx,0,sd))-8,l,{a:lx<0?'end':'start',c,cls:'b'})));
     s.push(g.panel(580,50,'Model collapse',['train generation n+1 only','on generation n’s output','','rare cases (the tails)','are under-sampled each','round and vanish','','keep real data in the mix,','track provenance'],'red'))}
-  else{s.push(g.T(60,50,'Using synthetic data well',{cls:'h'}),rowsT(g,60,90,[['Verify','tests, solvers, reward models, human spot checks','green'],['Diversify','vary seeds, personas, difficulty; dedupe','blue'],['Mix with real data','anchor the distribution, avoid collapse','orange'],['Check licences','some model terms forbid training competitors','red'],['Evaluate fairly','synthetic data can leak benchmark items (13.7)','purple']],{bw:200}))}
+  else{s.push(g.T(60,50,'Using synthetic data well',{cls:'h'}),rowsT(g,60,90,[['Verify','tests, solvers, reward models, human spot checks','green'],['Diversify','vary seeds, personas, difficulty; dedupe','blue'],['Mix with real data','anchor the distribution, avoid collapse','orange'],['Check licences','some model terms forbid training competitors','red'],['Evaluate fairly','synthetic data can leak benchmark items (16.4)','purple']],{bw:200}))}
   return s.join('');
 },
 steps:[
  {k:'setup',t:'Teacher and student',short:'Distillation',m:{size:'small',T:'—'},
   b:'<b>Knowledge distillation</b> trains a small, fast <b>student</b> to imitate a large <b>teacher</b>. The student serves on cheaper hardware or devices with lower latency, and usually ends up much better than the same small model trained on the original labels alone (Hinton, Vinyals & Dean, 2015).'},
  {k:'math',t:'Soft labels and temperature',short:'Soft labels',m:{T:'1 → 4'},
-  b:'A one-hot label says only “cat”. The teacher’s probability vector says “cat, somewhat tiger, a little dog, not a plane”: <b>dark knowledge</b> about similarities. Raising the softmax temperature T (lesson 12.3) softens it so the small probabilities carry signal.\n\nThe student minimises cross-entropy (or KL divergence) to these soft targets, often mixed with the true labels.'},
+  b:'A one-hot label says only “cat”. The teacher’s probability vector says “cat, somewhat tiger, a little dog, not a plane”: <b>dark knowledge</b> about similarities. Raising the softmax temperature T (lesson 13.3) softens it so the small probabilities carry signal.\n\nThe student minimises cross-entropy (or KL divergence) to these soft targets, often mixed with the true labels.'},
  {k:'technique',t:'Distilling LLMs with generated data',short:'LLM distill',m:{size:'1–8B',note:'teacher writes data'},
-  b:'For LLMs, distillation is usually done through <b>generated data</b>: the teacher writes answers, explanations or full reasoning traces for many prompts, and the student is fine-tuned on them.\n\nSelf-Instruct and Alpaca (2023) bootstrapped instruction data this way; small reasoning models are commonly distilled from large reasoning models’ traces (lesson 13.6).'},
+  b:'For LLMs, distillation is usually done through <b>generated data</b>: the teacher writes answers, explanations or full reasoning traces for many prompts, and the student is fine-tuned on them.\n\nSelf-Instruct and Alpaca (2023) bootstrapped instruction data this way; small reasoning models are commonly distilled from large reasoning models’ traces (lesson 14.7).'},
  {k:'problem',t:'Model collapse',short:'Collapse',m:{note:'tails vanish'},
   b:'Train each generation only on the previous generation’s output and the distribution narrows: rare events are under-sampled, then disappear. Shumailov et al. (2024) called this <b>model collapse</b>.\n\nKeep real data in the mix and track where training data came from.'},
  {k:'recap',t:'Synthetic data, responsibly',short:'Practice',m:{note:'verify & mix'},
-  b:'Filter synthetic examples with verifiers (math checkers, unit tests, reward models), deduplicate and diversify them, and mix them with real data. Check model licences, as some forbid using outputs to train competing models.\n\nWatch for benchmark items leaking into generated data, which inflates evaluations (lesson 13.7).'}
+  b:'Filter synthetic examples with verifiers (math checkers, unit tests, reward models), deduplicate and diversify them, and mix them with real data. Check model licences, as some forbid using outputs to train competing models.\n\nWatch for benchmark items leaking into generated data, which inflates evaluations (lesson 16.4).'}
 ]});
 
 /* ======================================================= 13.10 interpretability */
@@ -235,11 +235,11 @@ draw(si,g){const s=[];
 },
 steps:[
  {k:'problem',t:'Polysemantic neurons',short:'Neurons',m:{unit:'neuron'},
-  b:'Explanations like SHAP (lesson 6.8) describe inputs and outputs. <b>Mechanistic interpretability</b> asks what the computation inside means. The natural first unit, a single neuron, is often <b>polysemantic</b>: it fires for bridges, citations and Korean text alike.\n\nReading a model neuron by neuron is therefore confusing.'},
+  b:'Explanations like SHAP (lesson 7.10) describe inputs and outputs. <b>Mechanistic interpretability</b> asks what the computation inside means. The natural first unit, a single neuron, is often <b>polysemantic</b>: it fires for bridges, citations and Korean text alike.\n\nReading a model neuron by neuron is therefore confusing.'},
  {k:'insight',t:'Superposition',short:'Superposition',m:{unit:'directions',count:'> neurons'},
   b:'Why polysemantic? Models need far more concepts than they have neurons. If concepts are <b>sparse</b> (rarely active together), they can be stored as nearly-orthogonal <i>directions</i> in activation space, with a little interference.\n\nAnthropic’s toy-model experiments (Elhage et al., 2022) showed networks doing exactly this: <b>superposition</b>.'},
  {k:'solution',t:'Sparse autoencoders',short:'SAEs',m:{unit:'feature',count:'millions'},
-  b:'A <b>sparse autoencoder</b> learns to rewrite each activation vector as a sum of a few directions chosen from a large dictionary, with an L1 penalty keeping most coefficients at zero (dictionary learning, related to lesson 10.2).\n\nThe learned directions, or <b>features</b>, are far more interpretable than neurons: one for a specific landmark, one for buggy code, one for flattering the user.'},
+  b:'A <b>sparse autoencoder</b> learns to rewrite each activation vector as a sum of a few directions chosen from a large dictionary, with an L1 penalty keeping most coefficients at zero (dictionary learning, related to lesson 11.2).\n\nThe learned directions, or <b>features</b>, are far more interpretable than neurons: one for a specific landmark, one for buggy code, one for flattering the user.'},
  {k:'technique',t:'Inspecting and steering',short:'Steering',m:{note:'“Golden Gate Claude”'},
   b:'Each feature can be inspected by listing the inputs that activate it most. In 2024 Anthropic extracted millions of features from a production model, many multilingual and multimodal. Adding a feature’s direction during generation <b>steers</b> behaviour: amplifying a Golden Gate Bridge feature made the model bring up the bridge constantly.\n\n<b>Activation patching</b> traces which components cause a behaviour, mapping <b>circuits</b>.'},
  {k:'tradeoff',t:'Promise and limits',short:'Limits',m:{note:'young field'},
@@ -256,7 +256,7 @@ met:[['mod','Modality','eye'],['tok','Tokens','hash'],['note','Note','book']],
 hero:1,
 draw(si,g){const s=[];
   if(si===0){s.push(g.T(60,50,'Vision transformer: an image becomes a sequence',{cls:'h'}));for(let i=0;i<4;i++)for(let j=0;j<4;j++)s.push(g.R(80+j*46,90+i*46,44,44,{rx:3,fill:`color-mix(in srgb,var(--${['blue','green','yellow','orange'][(i+j)%4]}) ${30+((i*4+j)*7)%40}%,var(--mixbase))`,stroke:'var(--edge)'}));
-    s.push(g.A(280,180,340,180));U.range(8).forEach(k=>s.push(g.R(350+k*44,165,40,30,{rx:5,fill:'var(--blue-bg)',stroke:'var(--edge)'}),g.T(370+k*44,185,'p'+(k+1),{a:'middle',cls:'b',size:10})));s.push(g.T(350,215,'… 16 patch tokens + position embeddings (lesson 11.5)',{cls:'m'}));
+    s.push(g.A(280,180,340,180));U.range(8).forEach(k=>s.push(g.R(350+k*44,165,40,30,{rx:5,fill:'var(--blue-bg)',stroke:'var(--edge)'}),g.T(370+k*44,185,'p'+(k+1),{a:'middle',cls:'b',size:10})));s.push(g.T(350,215,'… 16 patch tokens + position embeddings (lesson 12.5)',{cls:'m'}));
     s.push(g.panel(60,300,'ViT (2020)',['224×224 image, 16×16 patches → 196 tokens','then a standard transformer, exactly as for text'],'blue',{w:560}))}
   else if(si===1){s.push(g.T(60,50,'Plugging vision into an LLM',{cls:'h'}),g.box(130,190,150,60,'image','gray'),g.A(205,190,255,190),g.box(340,190,150,60,'vision encoder','blue',{sub:'e.g. CLIP ViT'}),g.A(415,190,460,190),g.box(530,190,120,60,'projector','orange',{sub:'small MLP'}),g.A(590,190,630,190));
     const ch=g.chips(660,175,['[img]','[img]','what?'],{c:'purple'});s.push(ch.svg,g.box(740,290,160,50,'LLM','purple'),g.A(740,205,740,265));
@@ -266,14 +266,14 @@ draw(si,g){const s=[];
     s.push(g.panel(60,330,'Whisper (2022)',['680,000 hours of multilingual audio with transcripts','robust to accents and noise; also translates to English'],'purple',{w:440}))}
   else if(si===3){s.push(g.T(60,50,'Speaking: audio as tokens',{cls:'h'}),g.box(150,170,160,56,'waveform','gray'),g.A(230,170,300,170),g.box(410,170,180,56,'neural codec','orange',{sub:'EnCodec / SoundStream'}),g.A(500,170,570,170));U.range(6).forEach(k=>s.push(g.R(580+k*36,155,32,30,{rx:5,fill:'var(--orange-bg)',stroke:'var(--edge)'}),g.T(596+k*36,175,String([812,77,301,9,640,215][k]),{a:'middle',size:9,cls:'b'})));
     s.push(g.panel(60,280,'Then it is language modelling again',['an LM predicts audio tokens instead of word tokens → text-to-speech, voice cloning','voice assistants: speech in → tokens → speech out, in one model, with low latency'],'blue',{w:720}))}
-  else{s.push(g.T(60,50,'Two architectures',{cls:'h'}),rowsT(g,60,90,[['Stitched','pretrained vision/audio encoders + projector + LLM','blue'],['Native multimodal','one model trained on interleaved text, image, audio tokens','purple'],['Output side','image/audio generation via diffusion (14.1) or tokens','orange'],['Cost','images and audio are token-hungry: tiling, pooling','yellow'],['Risks','hallucinated details in images; voice deepfakes','red']],{bw:200}))}
+  else{s.push(g.T(60,50,'Two architectures',{cls:'h'}),rowsT(g,60,90,[['Stitched','pretrained vision/audio encoders + projector + LLM','blue'],['Native multimodal','one model trained on interleaved text, image, audio tokens','purple'],['Output side','image/audio generation via diffusion (18.1) or tokens','orange'],['Cost','images and audio are token-hungry: tiling, pooling','yellow'],['Risks','hallucinated details in images; voice deepfakes','red']],{bw:200}))}
   return s.join('');
 },
 steps:[
  {k:'setup',t:'Images as tokens',short:'ViT',m:{mod:'image',tok:'196 patches'},
-  b:'The <b>vision transformer</b> (Dosovitskiy et al., 2020) cuts an image into 16×16-pixel patches, flattens and embeds each into a vector, adds position embeddings (lesson 11.5), and feeds the sequence to an ordinary transformer.\n\nWith enough data it matches or beats CNNs (lesson 9.4), and it puts images in the same token form as text.'},
+  b:'The <b>vision transformer</b> (Dosovitskiy et al., 2020) cuts an image into 16×16-pixel patches, flattens and embeds each into a vector, adds position embeddings (lesson 12.5), and feeds the sequence to an ordinary transformer.\n\nWith enough data it matches or beats CNNs (lesson 10.4), and it puts images in the same token form as text.'},
  {k:'solution',t:'Connecting vision to an LLM',short:'VLM',m:{mod:'image + text',tok:'image tokens + words'},
-  b:'A typical <b>vision-language model</b> takes a pretrained image encoder (often CLIP’s, lesson 9.6), maps its patch embeddings into the LLM’s embedding space with a small <b>projector</b>, and inserts them into the prompt like words. LLaVA (2023) showed this recipe works well.\n\nTraining aligns the projector first, then fine-tunes on image–instruction pairs. High-resolution images are tiled into many tokens, which costs context (lesson 12.4).'},
+  b:'A typical <b>vision-language model</b> takes a pretrained image encoder (often CLIP’s, lesson 10.6), maps its patch embeddings into the LLM’s embedding space with a small <b>projector</b>, and inserts them into the prompt like words. LLaVA (2023) showed this recipe works well.\n\nTraining aligns the projector first, then fine-tunes on image–instruction pairs. High-resolution images are tiled into many tokens, which costs context (lesson 13.4).'},
  {k:'technique',t:'Listening: speech recognition',short:'Whisper',m:{mod:'audio → text'},
   b:'Speech is turned into a <b>log-Mel spectrogram</b>, an image-like grid of energy per frequency band over time. <b>Whisper</b> (Radford et al., 2022) encodes it with a transformer and decodes text token by token.\n\nTrained on 680,000 hours of multilingual audio, it is robust to accents and noise and can also translate.'},
  {k:'technique',t:'Speaking: audio tokens',short:'Audio out',m:{mod:'text → audio',tok:'codec tokens'},

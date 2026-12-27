@@ -15,7 +15,12 @@ const MODULES = [
   {id:'transfer',num:'07',title:'Transfer Pricing',c:'red',lessons:['transfer-pricing','internal-tp','tp-tax','arms-length','tp-traditional','tp-profit-methods','tp-documentation','pillar-two','tp-valuation']},
   {id:'cases',num:'08',title:'Case Study: Restructuring',c:'yellow',lessons:['case-setup','case-unit-economics','case-synergies','case-close-or-grow']},
   {id:'debt',num:'09',title:'Debt Financing & Collateral',c:'gray',lessons:['collateral','borrowing-base','loan-structures','loan-amortization','debt-vs-equity','secured-recovery','debt-capacity']},
-  {id:'insurance',num:'10',title:'Case Study: Insurance',c:'blue',lessons:['ins-model','ins-pricing','combined-ratio','ins-float','ins-reserves','reinsurance','ins-capital','ins-valuation']}
+  {id:'insurance',num:'10',title:'Case Study: Insurance',c:'blue',lessons:['ins-model','ins-pricing','combined-ratio','ins-float','ins-reserves','reinsurance','ins-capital','ins-valuation']},
+  {id:'restructuring',num:'11',title:'Restructuring & Distressed M&A',c:'red',lessons:['distress-signs','restructuring-options','gc-vs-liquidation','priority-waterfall','debt-for-equity','dip-cash-flow','distressed-investing']},
+  {id:'payout',num:'12',title:'Payout Policy: Dividends & Buybacks',c:'green',lessons:['payout-uses','dividends','buybacks','div-vs-buyback','dividend-smoothing','leveraged-recap']},
+  {id:'hedging',num:'13',title:'Hedging FX, Rates & Commodities',c:'purple',lessons:['risk-exposures','fx-forward','fx-options','interest-rate-swap','commodity-hedge','hedge-policy']},
+  {id:'venture',num:'14',title:'Venture Capital & Startup Rounds',c:'pink',lessons:['vc-model','pre-post-money','safes','cap-table','vc-method','liquidation-preference','anti-dilution']},
+  {id:'bank',num:'15',title:'Case Study: Bank',c:'brown',lessons:['bank-model','bank-nim','bank-credit','bank-capital','bank-liquidity','bank-rate-risk','bank-valuation']}
 ];
 const KINDS = {setup:['Setup','gray'],problem:['Problem','red'],solution:['Solution','green'],technique:['Technique','blue'],tradeoff:['Trade-off','yellow'],insight:['Insight','purple'],recap:['Recap','brown'],math:['Math','pink'],deal:['Deal','orange']};
 const LESSONS = {};

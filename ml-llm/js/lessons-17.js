@@ -115,7 +115,7 @@ steps:[
  {k:'technique',t:'The Apriori trick',short:'Apriori',
   b:'With 1,000 items there are astronomically many itemsets. Apriori’s insight: if an itemset is rare, every larger set containing it is rarer still. So count single items, drop the rare ones, build pairs only from survivors, and so on level by level.\n\n<b>FP-Growth</b> does the same job faster by compressing transactions into a tree.'},
  {k:'recap',t:'Using the rules',short:'Use',m:{sup:'—',conf:'—',lift:'—'},
-  b:'Rules feed bundles, cross-sell prompts and layouts, and make a fast, explainable baseline before a full recommender system (lesson 6.9). Remember they show co-occurrence, not cause: validate a promotion built on a rule with an experiment (module 03).'}
+  b:'Rules feed bundles, cross-sell prompts and layouts, and make a fast, explainable baseline before a full recommender system (lesson 7.11). Remember they show co-occurrence, not cause: validate a promotion built on a rule with an experiment (module 03).'}
 ]});
 
 /* ======================================================= topics & factors */
@@ -143,7 +143,7 @@ steps:[
  {k:'setup',t:'Documents are mixtures',short:'Idea',m:{k:'3',kind:'—'},
   b:'Thousands of customer reviews, tickets or chats are too many to read. A <b>topic model</b> assumes each document is a blend of a few hidden themes, and each theme is a set of words that tend to appear together.\n\nYou choose how many topics k; the algorithm finds them; people name them.'},
  {k:'technique',t:'Latent Dirichlet Allocation',short:'LDA topics',m:{kind:'LDA (topic model)'},
-  b:'<b>Latent Dirichlet Allocation</b> (2003) is a probabilistic story: each document picks a mix of topics, then each word picks a topic from that mix and a word from that topic. Fitting the model (with EM-like or sampling methods from lessons 8.3 and 1.7) recovers the topics and each document’s mix.\n\nIt works on word counts only, so preprocessing (stop words, lemmatising) matters a lot.'},
+  b:'<b>Latent Dirichlet Allocation</b> (2003) is a probabilistic story: each document picks a mix of topics, then each word picks a topic from that mix and a word from that topic. Fitting the model (with EM-like or sampling methods from lessons 9.3 and 1.7) recovers the topics and each document’s mix.\n\nIt works on word counts only, so preprocessing (stop words, lemmatising) matters a lot.'},
  {k:'technique',t:'Non-negative matrix factorisation',short:'NMF',m:{kind:'NMF'},
   b:'<b>NMF</b> factorises a documents × words count matrix into documents × topics and topics × words, with every number ≥ 0. Because nothing can cancel out, factors are additive “parts”, which makes them easy to read.\n\nIt is fast, deterministic-ish and often gives cleaner topics than LDA on short texts. The same idea separates audio sources and image parts.'},
  {k:'insight',t:'The other LDA',short:'Fisher LDA',m:{kind:'Fisher LDA (supervised)'},
@@ -182,7 +182,7 @@ steps:[
  {k:'technique',t:'Energy-based models',short:'EBMs',m:{model:'energy-based',exact:'no'},
   b:'An <b>energy-based model</b> learns a single number E(x) for each input: low energy for realistic data, high for nonsense. Probability is proportional to exp(−E). Any network can be the energy function, which is very flexible.\n\nThe catch is the normalising constant (the sum over all possible inputs), which is intractable, so training and sampling need tricks.'},
  {k:'insight',t:'Scores, Langevin and diffusion',short:'→ Diffusion',m:{model:'score-based'},
-  b:'The gradient of log p(x), the <b>score</b>, does not need the normaliser. Start anywhere, follow the score downhill on the energy with a bit of noise (<b>Langevin dynamics</b>) and you get samples.\n\nLearning the score at many noise levels (<b>score matching</b>) turned out to be the same thing as training a diffusion model. Flow matching, used by modern image models, borrows from flows. These ideas are the theory under lesson 14.1.'}
+  b:'The gradient of log p(x), the <b>score</b>, does not need the normaliser. Start anywhere, follow the score downhill on the energy with a bit of noise (<b>Langevin dynamics</b>) and you get samples.\n\nLearning the score at many noise levels (<b>score matching</b>) turned out to be the same thing as training a diffusion model. Flow matching, used by modern image models, borrows from flows. These ideas are the theory under lesson 18.1.'}
 ]});
 
 /* ======================================================= robotics & world models */
@@ -195,7 +195,7 @@ met:[['loop','Loop','repeat'],['data','Data source','db']],
 hero:1,
 draw(si,g){const s=[];
   if(si===0){s.push(g.box(150,230,150,70,'agent','orange'),g.box(620,230,170,70,'real world','green',{sub:'slow, costly, risky'}),g.A(225,210,535,210,{c:'orange',curve:-30,l:'action',lt:'orange'}),g.A(535,250,225,250,{c:'green',curve:-30,l:'observation',lt:'green'}));
-    s.push(g.panel(260,330,'Model-free RL (lesson 10.1)',['learns only by trying things for real','millions of steps: fine in games, impossible for robots'],'red',{w:420}))}
+    s.push(g.panel(260,330,'Model-free RL (lesson 11.1)',['learns only by trying things for real','millions of steps: fine in games, impossible for robots'],'red',{w:420}))}
   else if(si===1){s.push(g.box(150,140,150,60,'agent','orange'),g.box(450,140,170,60,'world model','purple',{sub:'learned simulator',hot:1}),g.A(225,140,365,140,{c:'orange',l:'imagined action',lt:'orange',ly:-16}),
       g.box(450,330,170,60,'real world','green'),g.A(450,300,450,172,{c:'green',dash:1,l:'learn dynamics',lt:'green'}));
     s.push(g.panel(640,90,'Imagine, then act',['predict next state & reward','for any action, in latent space','train the policy on thousands','of imagined rollouts','','Dreamer (2019–23); Genie:','playable worlds from video'],'purple'))}
@@ -208,9 +208,9 @@ anim(si,t,g){if(si===0){const p=(t%3)/3;return p<.5?g.dot(225,210,535,210,p*2,'o
   if(si===1){const p=(t%1.2)/1.2;return g.dot(225,140,365,140,p,'orange')+g.dot(365,160,225,160,p,'purple')}return ''},
 steps:[
  {k:'problem',t:'Learning by trial is expensive',short:'Problem',m:{loop:'act → observe',data:'real world'},
-  b:'Model-free reinforcement learning (lesson 10.1) learns purely from trying actions and seeing rewards. In games it can play millions of rounds. A robot cannot drop a million cups, and real time is slow.\n\nThe answer is to learn a model of how the world responds, and practise inside it.'},
+  b:'Model-free reinforcement learning (lesson 11.1) learns purely from trying actions and seeing rewards. In games it can play millions of rounds. A robot cannot drop a million cups, and real time is slow.\n\nThe answer is to learn a model of how the world responds, and practise inside it.'},
  {k:'solution',t:'World models',short:'World model',m:{loop:'imagine → act',data:'own experience'},
-  b:'A <b>world model</b> learns to predict the next state (and reward) given the current state and an action, usually in a compact latent space. The agent can then plan, or train its policy on thousands of <b>imagined</b> rollouts, and only occasionally act for real.\n\nThe Dreamer family mastered many tasks this way. Video generation models (lesson 14.2) are increasingly viewed as world models, and Genie-style models turn videos into playable environments.'},
+  b:'A <b>world model</b> learns to predict the next state (and reward) given the current state and an action, usually in a compact latent space. The agent can then plan, or train its policy on thousands of <b>imagined</b> rollouts, and only occasionally act for real.\n\nThe Dreamer family mastered many tasks this way. Video generation models (lesson 18.2) are increasingly viewed as world models, and Genie-style models turn videos into playable environments.'},
  {k:'solution',t:'Vision-language-action models',short:'VLA',m:{loop:'see + read → act',data:'web + robot demos'},
   b:'The other big idea is to reuse LLM-style pretraining. A <b>vision-language-action</b> (VLA) model starts from a vision-language model and is fine-tuned on robot demonstrations so it outputs <b>actions as tokens</b>: small arm movements and gripper commands.\n\nBecause it inherits web knowledge, it can follow instructions involving objects it never saw in robot data. RT-2, OpenVLA and π0 are well-known examples.'},
  {k:'tradeoff',t:'What is still hard',short:'Limits',m:{data:'scarce'},
@@ -263,7 +263,7 @@ draw(si,g){const s=[];
   else if(si===1){const st=[['sequence','gray'],['MSA: relatives','blue'],['Evoformer','purple'],['structure module','orange'],['3D + confidence','green']];st.forEach(([l,c],i)=>{s.push(g.box(95+i*167,200,140,64,l,c,{hot:i===2,fs:10.5}));if(i<4)s.push(g.A(166+i*167,200,191+i*167,200))});
     s.push(g.panel(60,290,'Key ideas',['co-evolution: positions that mutate together are probably in contact','attention passes information between the MSA and a residue-pair map','the structure module places atoms; pLDDT says how confident each part is'],'purple',{w:720}))}
   else if(si===2){s.push(g.T(60,50,'Impact',{cls:'h'}));s.push(g.panel(60,90,'AlphaFold DB',['predicted structures for','~200 M proteins, free','used by millions of researchers'],'green'),g.panel(450,90,'Nobel Prize in Chemistry 2024',['Hassabis & Jumper (AlphaFold)','Baker (computational protein','design)'],'yellow'),
-      g.panel(60,260,'AlphaFold 3 (2024)',['proteins + DNA/RNA + small molecules + ions','a diffusion module generates the joint structure (lesson 10.3 ideas)'],'purple',{w:620}))}
+      g.panel(60,260,'AlphaFold 3 (2024)',['proteins + DNA/RNA + small molecules + ions','a diffusion module generates the joint structure (lesson 11.3 ideas)'],'purple',{w:620}))}
   else{s.push(g.T(60,50,'Beyond proteins',{cls:'h'}));[['Weather','GraphCast-style graph networks forecast 10 days in about a minute','blue'],['Materials','models propose and screen new stable crystals','orange'],['Maths','AI systems solve olympiad problems; formal proof assistants check them','purple'],['Fusion & physics','RL controls plasma; neural surrogates replace slow simulations','red']].forEach(([n,d,c],i)=>s.push(g.box(160,110+i*76,170,52,n,c),g.T(265,114+i*76,d,{cls:'m'})));
     s.push(g.T(60,440,'common thread: a fast learned surrogate + a way to check answers against reality',{cls:'b'}))}
   return s.join('')},

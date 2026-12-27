@@ -205,7 +205,7 @@ steps:[
  {k:'insight',t:'Regret curves',short:'Regret',
   b:'Averaged over many runs, the equal A/B split accumulates regret linearly: it never stops showing the losers. ε-greedy is also linear, just with a smaller slope. Thompson sampling bends and flattens first as it concentrates traffic on the best arm.\n\nPlain UCB1 does surprisingly badly here: its bonus is sized for rewards spread over 0 to 1, so with conversion rates of a few percent it keeps exploring for a long time. Tuned variants such as KL-UCB fix this. The flip side of every bandit: losing arms get few visitors, so their rates, and the size of the win, are estimated poorly.'},
  {k:'tradeoff',t:'When to use which',short:'Bandit vs A/B',m:{algo:'depends on goal'},
-  b:'Use an <b>A/B test</b> when you need an unbiased effect size, many metrics, and a long-lived decision. Use a <b>bandit</b> when the opportunity is short-lived (a holiday promo, a news headline), there are many variants, or you optimise continuously.\n\n<b>Contextual bandits</b> go further and choose an arm per user from features, a form of reinforcement learning (lesson 10.1).'}
+  b:'Use an <b>A/B test</b> when you need an unbiased effect size, many metrics, and a long-lived decision. Use a <b>bandit</b> when the opportunity is short-lived (a holiday promo, a news headline), there are many variants, or you optimise continuously.\n\n<b>Contextual bandits</b> go further and choose an arm per user from features, a form of reinforcement learning (lesson 11.1).'}
 ]});
 
 /* ======================================================= 13.5 switchback */
